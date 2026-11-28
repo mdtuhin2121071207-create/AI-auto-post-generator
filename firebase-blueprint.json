@@ -1,0 +1,368 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Per-user workspace settings, connected Blogger blog metadata, Search Console auto-indexing preferences, and saved labels.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the workspace owner."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name shown in sidebar and greeting."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Account email address (owner/admin readable only)."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Profile avatar URL."
+        },
+        "selectedBlogId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Currently selected Blogger blog ID."
+        },
+        "selectedBlogName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Currently selected Blogger blog name."
+        },
+        "selectedBlogUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Currently selected Blogger blog URL."
+        },
+        "blogs": {
+          "type": "array",
+          "description": "Cached list of up to 25 connected Blogger blogs."
+        },
+        "autoIndexEnabled": {
+          "type": "boolean",
+          "description": "Whether Google Search Console auto-indexing runs after publishing."
+        },
+        "searchConsoleSiteUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Google Search Console verified property URL."
+        },
+        "savedLabels": {
+          "type": "array",
+          "description": "Saved Blogger labels (max 30)."
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "IANA timezone for scheduled posts (default Asia/Dhaka)."
+        },
+        "disclaimerUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Disclaimer Read more link included in generated posts."
+        },
+        "contactWhatsapp": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional support WhatsApp number."
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional support email."
+        },
+        "geminiModel": {
+          "type": "string",
+          "enum": ["gemini-4-hydrogen", "gemini-3.1-flash-lite", "auto-fallback"],
+          "description": "Preferred AI model or built-in no-Gemini auto parser."
+        },
+        "photoAiMode": {
+          "type": "string",
+          "enum": ["source-copyright-free", "source-clean-gemini-meta"],
+          "description": "Automatic copyright-free photo collection mode."
+        },
+        "photoPlacement": {
+          "type": "string",
+          "enum": ["post-start", "featured-only"],
+          "description": "Where cover/product photos appear in generated Blogger posts."
+        },
+        "autoCoverPhoto": {
+          "type": "boolean",
+          "description": "Automatically collect and clean copyright-free photos for every single and bulk post."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when workspace was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest workspace update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "autoIndexEnabled",
+        "timezone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublishedPost": {
+      "title": "PublishedPost",
+      "description": "History record of a post published or drafted to Blogger, along with its Google Search Console indexing status.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the post owner."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Published post title."
+        },
+        "blogId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Target Blogger blog ID."
+        },
+        "blogName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Target Blogger blog name."
+        },
+        "bloggerPostId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Blogger API post ID."
+        },
+        "postUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Live URL of the published Blogger post."
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Thumbnail image URL for dashboard display."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Original reference phone spec URL."
+        },
+        "labels": {
+          "type": "array",
+          "description": "Blogger labels attached to the post (max 15)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft", "failed"],
+          "description": "Publication status."
+        },
+        "indexingStatus": {
+          "type": "string",
+          "enum": ["submitted", "indexed", "pending", "off", "failed"],
+          "description": "Google Search Console auto-indexing status."
+        },
+        "indexingNote": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Human-readable Search Console status note."
+        },
+        "seoScore": {
+          "type": "number",
+          "description": "Computed SEO score (0-100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "blogName",
+        "status",
+        "indexingStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduledJob": {
+      "title": "ScheduledJob",
+      "description": "Queued bulk auto-posting item scheduled to scrape, rewrite, publish to Blogger, and submit to Search Console at a target time.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the queue owner."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Mobile specification URL or topic to process."
+        },
+        "topicTitle": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Derived title or URL slug preview."
+        },
+        "blogId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Target Blogger blog ID."
+        },
+        "blogName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Target Blogger blog name."
+        },
+        "blogUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Target Blogger blog URL."
+        },
+        "labels": {
+          "type": "array",
+          "description": "Labels to attach on publish (max 15)."
+        },
+        "rewriteMode": {
+          "type": "string",
+          "enum": ["balanced", "distinct"],
+          "description": "Copyright-safe rewrite depth."
+        },
+        "saveAsDraft": {
+          "type": "boolean",
+          "description": "Whether to save as Blogger draft instead of live publish."
+        },
+        "autoIndex": {
+          "type": "boolean",
+          "description": "Whether to auto-submit to Google Search Console after publishing."
+        },
+        "scheduledForIso": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO-8601 target publish time."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "publishing", "published", "failed", "cancelled"],
+          "description": "Lifecycle status of the scheduled job."
+        },
+        "publishedPostUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Resulting Blogger post URL once published."
+        },
+        "indexingStatus": {
+          "type": "string",
+          "enum": ["submitted", "pending", "off", "failed"],
+          "description": "Indexing outcome."
+        },
+        "errorMessage": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Error detail if publishing failed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "sourceUrl",
+        "topicTitle",
+        "blogName",
+        "rewriteMode",
+        "saveAsDraft",
+        "autoIndex",
+        "scheduledForIso",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminNotice": {
+      "title": "AdminNotice",
+      "description": "Site-wide announcement posted by the site admin and visible to signed-in workspace users.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Notice headline."
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Notice message body."
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who posted the notice."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["title", "body", "authorId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Private per-user workspace settings and Blogger/Search Console preferences."
+    },
+    "/publishedPosts/{postId}": {
+      "schema": { "$ref": "#/entities/PublishedPost" },
+      "description": "Per-user history of published and drafted Blogger posts with Search Console indexing status."
+    },
+    "/scheduledJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/ScheduledJob" },
+      "description": "Per-user bulk auto-posting schedule queue."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/AdminNotice" },
+      "description": "Global notices authored by site admins for signed-in users."
+    }
+  }
+}

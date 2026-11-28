@@ -1,0 +1,297 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Zero-DB-read admin check safe for list queries (Pillar 8)
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mdtuhin456027@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isBoundedStringList(data, field, maxItems) {
+      return !(field in data) || (
+        data[field] is list &&
+        data[field].size() <= maxItems &&
+        (data[field].size() == 0 || data[field][0] is string)
+      );
+    }
+
+    function isBoundedMapList(data, field, maxItems) {
+      return !(field in data) || (
+        data[field] is list &&
+        data[field].size() <= maxItems &&
+        (data[field].size() == 0 || data[field][0] is map)
+      );
+    }
+
+    // Validation Blueprint: UserWorkspace
+    function isValidUserWorkspace(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'email', 'autoIndexEnabled', 'timezone', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'displayName', 'email', 'photoURL',
+          'selectedBlogId', 'selectedBlogName', 'selectedBlogUrl', 'blogs',
+          'autoIndexEnabled', 'searchConsoleSiteUrl', 'savedLabels',
+          'timezone', 'disclaimerUrl', 'contactWhatsapp', 'contactEmail',
+          'geminiModel', 'photoAiMode', 'photoPlacement', 'autoCoverPhoto',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() <= 200 &&
+        isOptionalString(data, 'photoURL', 500) &&
+        isOptionalString(data, 'selectedBlogId', 128) &&
+        isOptionalString(data, 'selectedBlogName', 200) &&
+        isOptionalString(data, 'selectedBlogUrl', 500) &&
+        isBoundedMapList(data, 'blogs', 25) &&
+        data.autoIndexEnabled is bool &&
+        isOptionalString(data, 'searchConsoleSiteUrl', 500) &&
+        isBoundedStringList(data, 'savedLabels', 30) &&
+        data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64 &&
+        isOptionalString(data, 'disclaimerUrl', 500) &&
+        isOptionalString(data, 'contactWhatsapp', 40) &&
+        isOptionalString(data, 'contactEmail', 200) &&
+        (!('geminiModel' in data) || data.geminiModel in ['gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'auto-fallback']) &&
+        (!('photoAiMode' in data) || data.photoAiMode in ['source-copyright-free', 'source-clean-gemini-meta']) &&
+        (!('photoPlacement' in data) || data.photoPlacement in ['post-start', 'featured-only']) &&
+        (!('autoCoverPhoto' in data) || data.autoCoverPhoto is bool) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: PublishedPost
+    function isValidPublishedPost(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'blogName', 'status', 'indexingStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'title', 'blogId', 'blogName', 'bloggerPostId', 'postUrl',
+          'thumbnailUrl', 'sourceUrl', 'labels', 'status', 'indexingStatus',
+          'indexingNote', 'seoScore', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+        isOptionalString(data, 'blogId', 128) &&
+        data.blogName is string && data.blogName.size() <= 200 &&
+        isOptionalString(data, 'bloggerPostId', 128) &&
+        isOptionalString(data, 'postUrl', 1000) &&
+        isOptionalString(data, 'thumbnailUrl', 1000) &&
+        isOptionalString(data, 'sourceUrl', 1000) &&
+        isBoundedStringList(data, 'labels', 15) &&
+        data.status in ['published', 'draft', 'failed'] &&
+        data.indexingStatus in ['submitted', 'indexed', 'pending', 'off', 'failed'] &&
+        isOptionalString(data, 'indexingNote', 500) &&
+        (!('seoScore' in data) || (data.seoScore is number && data.seoScore >= 0 && data.seoScore <= 100)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ScheduledJob
+    function isValidScheduledJob(data) {
+      return data.keys().hasAll([
+          'ownerId', 'sourceUrl', 'topicTitle', 'blogName', 'rewriteMode',
+          'saveAsDraft', 'autoIndex', 'scheduledForIso', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'sourceUrl', 'topicTitle', 'blogId', 'blogName', 'blogUrl',
+          'labels', 'rewriteMode', 'saveAsDraft', 'autoIndex', 'scheduledForIso',
+          'status', 'publishedPostUrl', 'indexingStatus', 'errorMessage',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.sourceUrl is string && data.sourceUrl.size() >= 1 && data.sourceUrl.size() <= 1000 &&
+        data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 300 &&
+        isOptionalString(data, 'blogId', 128) &&
+        data.blogName is string && data.blogName.size() <= 200 &&
+        isOptionalString(data, 'blogUrl', 500) &&
+        isBoundedStringList(data, 'labels', 15) &&
+        data.rewriteMode in ['balanced', 'distinct'] &&
+        data.saveAsDraft is bool &&
+        data.autoIndex is bool &&
+        data.scheduledForIso is string && data.scheduledForIso.size() >= 8 && data.scheduledForIso.size() <= 64 &&
+        data.status in ['scheduled', 'publishing', 'published', 'failed', 'cancelled'] &&
+        isOptionalString(data, 'publishedPostUrl', 1000) &&
+        (!('indexingStatus' in data) || data.indexingStatus in ['submitted', 'pending', 'off', 'failed']) &&
+        isOptionalString(data, 'errorMessage', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: AdminNotice
+    function isValidAdminNotice(data) {
+      return data.keys().hasAll(['title', 'body', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'body', 'authorId', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 2000 &&
+        data.authorId is string && isValidId(data.authorId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Collection: /users/{userId} (PII strictly owner/admin isolated)
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isBootstrapAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserWorkspace(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserWorkspace(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            request.auth.uid == userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'email', 'photoURL',
+              'selectedBlogId', 'selectedBlogName', 'selectedBlogUrl', 'blogs',
+              'autoIndexEnabled', 'searchConsoleSiteUrl', 'savedLabels',
+              'timezone', 'disclaimerUrl', 'contactWhatsapp', 'contactEmail',
+              'geminiModel', 'photoAiMode', 'photoPlacement', 'autoCoverPhoto',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Collection: /publishedPosts/{postId}
+    match /publishedPosts/{postId} {
+      allow get: if isVerifiedUser() && isValidId(postId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isBootstrapAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(postId) &&
+        isValidPublishedPost(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(postId) &&
+        isValidPublishedPost(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'indexingStatus', 'indexingNote', 'postUrl', 'bloggerPostId', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(postId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /scheduledJobs/{jobId}
+    match /scheduledJobs/{jobId} {
+      allow get: if isVerifiedUser() && isValidId(jobId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isBootstrapAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(jobId) &&
+        isValidScheduledJob(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'scheduled' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(jobId) &&
+        isValidScheduledJob(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            !(existing().status in ['published', 'cancelled']) && (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'publishedPostUrl', 'indexingStatus', 'errorMessage', 'updatedAt'
+              ]) ||
+              (existing().status in ['scheduled', 'failed'] &&
+                incoming().status == 'scheduled' &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'scheduledForIso', 'status', 'errorMessage', 'labels', 'saveAsDraft', 'autoIndex', 'updatedAt'
+                ]))
+            )
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(jobId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /notices/{noticeId}
+    match /notices/{noticeId} {
+      allow get: if isVerifiedUser() && isValidId(noticeId);
+      allow list: if isVerifiedUser() && existing().title is string;
+
+      allow create: if isAdmin() &&
+        isValidId(noticeId) &&
+        isValidAdminNotice(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(noticeId) &&
+        isValidAdminNotice(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(noticeId);
+    }
+
+    // Collection: /admins/{adminId} (Read-only self check)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var ownDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (ownDesc && ownDesc.configurable && typeof ownDesc.get === 'function' && !ownDesc.set) {
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: ownDesc.enumerable !== false,
+              get: function () {
+                return ownDesc.get.call(window);
+              },
+              set: function () {},
+            });
+          } else if (!ownDesc) {
+            var proto = Object.getPrototypeOf(window);
+            var protoDesc = proto && Object.getOwnPropertyDescriptor(proto, 'fetch');
+            if (protoDesc && typeof protoDesc.get === 'function' && !protoDesc.set) {
+              Object.defineProperty(window, 'fetch', {
+                configurable: true,
+                enumerable: true,
+                get: function () {
+                  return protoDesc.get.call(window);
+                },
+                set: function () {},
+              });
+            }
+          }
+        } catch (_) {}
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (event && typeof event.filename === 'string' && event.filename.indexOf('chrome-extension://') === 0) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <title>SpecPress Studio — Blogger Phone Review HTML Builder</title>
+    <meta
+      name="description"
+      content="MobileDokan-style Blogger phone review post builder with automated SEO keyword optimization, pure-CSS slider, 10-point score editor, and live preview."
+    />
+    <meta property="og:title" content="SpecPress Studio — Blogger Phone Review HTML Builder" />
+    <meta
+      property="og:description"
+      content="MobileDokan-style Blogger phone review post builder with automated SEO keyword optimization, pure-CSS slider, 10-point score editor, and live preview."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SpecPress Studio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SpecPress Studio — Blogger Phone Review HTML Builder" />
+    <meta
+      name="twitter:description"
+      content="MobileDokan-style Blogger phone review post builder with automated SEO keyword optimization, pure-CSS slider, 10-point score editor, and live preview."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "SpecPress Studio",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "description": "MobileDokan-style Blogger phone review post builder with automated SEO keyword optimization, pure-CSS slider, 10-point score editor, and live preview."
+      }
+    </script>
+  </head>
+  <body class="bg-slate-50 dark:bg-[#0B111E] text-slate-900 dark:text-slate-100 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

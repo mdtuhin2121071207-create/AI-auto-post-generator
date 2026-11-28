@@ -1,0 +1,10 @@
+/api/import-phone-url /.netlify/functions/import-phone-url 200!
+/api/access-check /.netlify/functions/access-check 200!
+/api/pagespeed-score /.netlify/functions/pagespeed-score 200!
+/api/blogger/blogs /.netlify/functions/blogger-blogs 200!
+/api/blogger/publish /.netlify/functions/blogger-publish 200!
+/api/search-console/index /.netlify/functions/search-console-index 200!
+/api/blogger/labels /.netlify/functions/blogger-labels 200!
+/api/photo-ai/clean /.netlify/functions/photo-ai-clean 200!
+/api/ai/test /.netlify/functions/ai-test 200!
+/* /index.html 200

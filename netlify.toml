@@ -1,0 +1,89 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_CONFIG_PRODUCTION = "false"
+  NPM_FLAGS = "--include=dev --no-audit --no-fund"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/import-phone-url"
+  to = "/.netlify/functions/import-phone-url"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/access-check"
+  to = "/.netlify/functions/access-check"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/pagespeed-score"
+  to = "/.netlify/functions/pagespeed-score"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/blogger/blogs"
+  to = "/.netlify/functions/blogger-blogs"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/blogger/publish"
+  to = "/.netlify/functions/blogger-publish"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/search-console/index"
+  to = "/.netlify/functions/search-console-index"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/blogger/labels"
+  to = "/.netlify/functions/blogger-labels"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/photo-ai/clean"
+  to = "/.netlify/functions/photo-ai-clean"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/ai/test"
+  to = "/.netlify/functions/ai-test"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/src/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

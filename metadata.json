@@ -1,0 +1,8 @@
+{
+  "name": "SpecPress Studio",
+  "description": "MobileDokan-style Blogger phone review post builder with Blogger image HTML cleaner, pure-CSS slider, 10-point score editor, and live preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

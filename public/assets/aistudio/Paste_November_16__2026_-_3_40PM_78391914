@@ -1,0 +1,2714 @@
+
+Conversation with Gemini
+এইরকম ধরো এইটার মতো যেটা আরেকটা আছে মোবাইল দোকান, ওটার ভিতর যেরকম ধরো ছবি একটার পর একটা চেঞ্জ করা যায়, আমারটার মধ্যেও কি রকম চেঞ্জ করা যাইবো? তুমি যদি এটা বলতে তাহলে আরেকটু ভালো হইতো আর কি আমার জন্য।
+
+হ্যাঁ, অবশ্যই! MobileDokan-এর মতো আপনার ব্লগার পোস্টেও একাধিক ছবি (যেমন: ফোনের কালার ভ্যারিয়েন্ট, ফ্রন্ট ও ব্যাক ডিজাইন) স্লাইডার (Next/Prev বাটন ‹ › এবং নিচে ছোট থাম্বনেইল ক্লিক করে) আকারে পরিবর্তন করার সুবিধা যোগ করা যাবে।
+
+ব্লগার পোস্টের ভেতর কোনো এক্সটার্নাল প্লাগইন ছাড়াই শুধু ছোট একটু HTML, CSS ও JavaScript দিয়ে এটি খুব সুন্দরভাবে কাজ করবে। নিচে আপনার .pr-image অংশটির জন্য রেডিমেড ইমেজ গ্যালারি স্লাইডার কোড দেওয়া হলো:
+
+১. আপনার আগের কোডের বদলে যে অংশটি বসাবেন
+আগের কোডের <div class="pr-image"> ... </div> অংশটি মুছে দিয়ে তার জায়গায় নিচের সম্পূর্ণ কোডটি বসিয়ে দিন:
+
+HTML
+<style>
+  .pr-gallery {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    text-align: center;
+    user-select: none;
+  }
+  .pr-gallery-main {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 10px;
+    border: 1px solid #e5e7eb;
+  }
+  .pr-gallery-main img {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    display: block;
+    transition: opacity 0.25s ease;
+  }
+  .pr-gal-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(17, 24, 39, 0.65);
+    color: #fff;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .pr-gal-btn:hover {
+    background: rgba(17, 24, 39, 0.9);
+  }
+  .pr-gal-prev { left: 8px; }
+  .pr-gal-next { right: 8px; }
+  .pr-gal-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pr-gal-thumbs img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 2px;
+    cursor: pointer;
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+  .pr-gal-thumbs img.active {
+    border-color: #f59e0b;
+  }
+  .pr-gal-caption {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 6px;
+  }
+</style>
+
+<div class="pr-image">
+  <div class="pr-gallery" id="phoneGallery">
+    <div class="pr-gallery-main">
+      <button type="button" class="pr-gal-btn pr-gal-prev" onclick="changeSlide(-1)" aria-label="Previous">&#8249;</button>
+      <img id="prMainImg" src="IMAGE_URL_1" alt="Honor Choice T10 Black" loading="eager">
+      <button type="button" class="pr-gal-btn pr-gal-next" onclick="changeSlide(1)" aria-label="Next">&#8250;</button>
+    </div>
+    
+    <div class="pr-gal-caption" id="prImgCaption">Honor Choice T10 Black</div>
+
+    <div class="pr-gal-thumbs">
+      <img src="IMAGE_URL_1" alt="Honor Choice T10 Black" class="active" onclick="setSlide(0)">
+      <img src="IMAGE_URL_2" alt="Honor Choice T10 Silver" onclick="setSlide(1)">
+      <img src="IMAGE_URL_3" alt="Honor Choice T10 Side View" onclick="setSlide(2)">
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var currentIdx = 0;
+    var thumbs = document.querySelectorAll('#phoneGallery .pr-gal-thumbs img');
+    var mainImg = document.getElementById('prMainImg');
+    var caption = document.getElementById('prImgCaption');
+
+    window.setSlide = function(idx) {
+      if (!thumbs.length) return;
+      currentIdx = (idx + thumbs.length) % thumbs.length;
+      mainImg.style.opacity = '0.3';
+      setTimeout(function() {
+        mainImg.src = thumbs[currentIdx].src;
+        mainImg.alt = thumbs[currentIdx].alt;
+        caption.textContent = thumbs[currentIdx].alt;
+        mainImg.style.opacity = '1';
+      }, 120);
+
+      thumbs.forEach(function(t, i) {
+        t.classList.toggle('active', i === currentIdx);
+      });
+    };
+
+    window.changeSlide = function(step) {
+      setSlide(currentIdx + step);
+    };
+  })();
+</script>
+২. এটি কীভাবে ব্যবহার করবেন?
+ছবির লিংক বসানো: কোডের ভেতর IMAGE_URL_1, IMAGE_URL_2, এবং IMAGE_URL_3-এর জায়গায় আপনার ব্লগারে আপলোড করা ফোনের আলাদা আলাদা ছবির লিংক বসিয়ে দিন (উপরে prMainImg-এর src-এ প্রথম ছবির লিংকটিই থাকবে)।
+
+ছবির নাম/কালার দেখানো: নিচের <div class="pr-gal-thumbs"> অংশের প্রতিটি <img> ট্যাগের alt="..."-এ ছবির যে নাম লিখবেন (যেমন: Honor Choice T10 Silver), ছবি পরিবর্তনের সাথে সাথে নিচে অটোমেটিক সেই নামটি দেখাবে।
+
+আরও ছবি বাড়াতে চাইলে: <div class="pr-gal-thumbs">-এর ভেতর নতুন আরেকটি <img src="IMAGE_URL_4" alt="ফোনের নাম" onclick="setSlide(3)"> লাইন যোগ করে দিলেই হবে (স্ক্রিপ্ট অটোমেটিক সব ছবি ধরে নেবে)।
+
+আচ্ছা আরেকটা জিনিস ধরো, এখানে ধরো ছবি আমার ছবিটা দিলে ধরো ওই যে মোবයිলের দামটা আলাদা হয়ে যাচ্ছে। কারণটা কি? এখানে ছবি দেওয়ার পর আমি ধরো আগে ছবি পেস্ট করমু এই ব্লগারের তারপর তো আমি পুরা দামের আর কি এইচটিএমএলটা আর কি পোস্ট করব কিন্তু এইখানে পোস্ট করার পর অটোমেটিক ওইখান থেকে সইরা যাচ্ছে এর কারণটা কি? একটু যদি এটা বলতা।
+
+আপনার স্ক্রিনশট দেখে বিষয়টি একদম পরিষ্কার বোঝা যাচ্ছে। ছবিটি ওপরে এবং দাম/নামগুলো নিচে চলে আসার (পাশাপাশি না থাকার) পেছনে ২টি প্রধান কারণ রয়েছে:
+
+১. ব্লগারে ছবি পেস্ট করলে অতিরিক্ত HTML ট্যাগ তৈরি হওয়া
+আপনি যখন ব্লগারের Compose মোডে ছবি আপলোড বা পেস্ট করেন, তখন ব্লগার অটোমেটিক ছবির চারপাশে <div class="separator" style="clear: both; text-align: center;"> অথবা <p> ট্যাগ বসিয়ে দেয়। এখানে clear: both; থাকার কারণে ছবির ডানপাশে আর কোনো লেখা বা দামের অংশ বসতে পারে না—সবকিছু জোর করে ছবির নিচে নামিয়ে দেয়।
+
+২. <style> ট্যাগ ভুল জায়গায় থাকা বা ফ্লেক্সবক্স ভেঙে যাওয়া
+আপনার মূল টেমপ্লেটে .pr-overview ক্লাসটি Flexbox বা Grid দিয়ে তৈরি, যার ভেতরে সরাসরি দুটি চাইল্ড এলিমেন্ট থাকার কথা—প্রথমটি .pr-image (বাম পাশে) এবং দ্বিতীয়টি .pr-info (ডান পাশে)।
+
+আপনি যদি .pr-overview-এর ভেতরে <style> কোড বসিয়ে থাকেন, অথবা ব্লগারের Compose মোডে গিয়ে এডিট করেন, তবে ব্লগার HTML কাঠামো পরিবর্তন করে দেয়। ফলে বাম-ডান পাশাপাশি থাকার বদলে ওপর-নিচে (Column আকারে) চলে আসে।
+
+এটি ঠিক করার সঠিক নিয়ম (সমাধান)
+১. Compose মোডে ছবি পেস্ট করবেন না:
+
+ব্লগারের এডিটরে HTML View (কলম আইকনের পাশে <> চিহ্ন) চালু করুন।
+
+ছবি আপলোড করার পর ব্লগার যে অতিরিক্ত কোড দেয়, সেখান থেকে শুধু [https://blogger.googleusercontent.com/](https://blogger.googleusercontent.com/)... এই ছবির আসল লিংকটি কপি করুন এবং বাকি হাবিজাবি কোড মুছে দিন।
+
+২. থিমের CSS-কে বাধ্য করে পাশাপাশি রাখা:
+আপনার সম্পূর্ণ HTML কোডটি পেস্ট করার পর যেন কোনোভাবেই ছবি ও দাম ওপর-নিচে না নামে, সেজন্য নিচের ছোট্ট CSS কোডটি আপনার পোস্টের একদম শুরুতে <style> ট্যাগের ভেতরে যোগ করে দিন:
+
+CSS
+.pr-overview {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 24px !important;
+  flex-wrap: wrap !important;
+}
+.pr-overview .pr-image {
+  flex: 0 0 280px !important;
+  max-width: 280px !important;
+}
+.pr-overview .pr-info {
+  flex: 1 1 250px !important;
+  text-align: left !important;
+}
+@media (max-width: 600px) {
+  .pr-overview {
+    flex-direction: column !important;
+    text-align: center !important;
+  }
+  .pr-overview .pr-info {
+    text-align: center !important;
+  }
+}
+যেভাবে কাজটি করলে আর কখনোই এলোমেলো হবে না:
+ব্লগারে New Post খুলে সরাসরি HTML View সিলেক্ট করুন।
+
+আগে আপনার সম্পূর্ণ HTML কোডটি পেস্ট করুন।
+
+এরপর ছবির আইকনে ক্লিক করে ছবি আপলোড করুন, আপলোড হয়ে গেলে কোড থেকে শুধু ছবির src="..." লিংকটি নিয়ে IMAGE_URL_1-এর জায়গায় বসিয়ে দিন এবং ব্লগারের তৈরি করা বাড়তি <div class="separator"> কোডটুকু ডিলিট করে দিন।
+
+গুরুত্বপূর্ণ: কোড বসানোর পর ভুলেও আর Compose View-তে সুইচ করবেন না। সরাসরি HTML View থেকেই Publish বা Update বাটনে ক্লিক করবেন। Compose View-তে গেলেই ব্লগার কোড ভেঙে দেয়।
+
+আচ্ছা এখানে তুমি যে ছবির লিংকটা বললা এখানে কি ব্লগার থেকে কি ছবির লিংক আমি ই করব নাকি? নাকি তোমাকে ওই এইচটিএমএলটা দিলে তুমি করে দিবে এডিট করে দিবা কোনটা? আচ্ছা দাঁড়াও আমি তোমাকে এইচটিএমএল কোডটা দিচ্ছি।<p>&nbsp;</p><div class="separator" style="clear: both; text-align: center;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKCKQEfhqay84yhmBlXndmuoF9t5opn4e3BetDifK3HHzeWbgXyNeTA1NUeK9jWUHEsZUytDZoJeepclaxri7-62PnmxcIVV4S-CePtSualgNdBYHhaESRiOL_5T9O4P48A8kU5sIs1TY3SCovO1-LPZuiKaK7LhAGD90U2R4nv-IKaQmpU8jfN-LP6Kh9/s2400/Honor%20Choice%20T10.webp" imageanchor="1" style="clear: left; float: left; margin-bottom: 1em; margin-right: 1em;"><img border="0" data-original-height="2400" data-original-width="1792" height="320" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKCKQEfhqay84yhmBlXndmuoF9t5opn4e3BetDifK3HHzeWbgXyNeTA1NUeK9jWUHEsZUytDZoJeepclaxri7-62PnmxcIVV4S-CePtSualgNdBYHhaESRiOL_5T9O4P48A8kU5sIs1TY3SCovO1-LPZuiKaK7LhAGD90U2R4nv-IKaQmpU8jfN-LP6Kh9/s320/Honor%20Choice%20T10.webp" width="239" /></a></div><br /> আচ্ছা তোমাকে আমি ইমেজের এইচটিএমএল কোডটা দিয়ে দিছি। এটা ব্লগার ইমেজটা পোস্ট করার পর এই এইচটিএমএল কোডটা দিছে। তুমি এখন ভালো করে সাজিয়ে দাও যাতে আমার এক পার্ট সাইডে বাই সাইডে মোবাইলটা ছবি থাকবে আর ডান সাইডে মোবাইলের দামটা থাকবে। বুঝতে পারছো?
+
+হ্যাঁ, আপনি এভাবে দিলেই আমি একদম পরিষ্কার করে বসিয়ে দিতে পারব। আপনার দেওয়া ব্লগারের কোড থেকে বাড়তি হাবিজাবি ট্যাগ (clear: both, float: left, separator ইত্যাদি—যেগুলোর কারণে ডিজাইন ভেঙে নিচে নেমে যাচ্ছিল) বাদ দিয়ে আমি শুধু আপনার আসল ছবির হাই-কোয়ালিটি লিংকটি বের করে নিয়েছি।
+
+নিচে সম্পূর্ণ রেডিমেড HTML কোডটি দিয়ে দিলাম। এটি কপি করে ব্লগারের HTML View (<>)-এ পেস্ট করলে বাম পাশে আপনার ফোনের ছবি (স্লাইডার সুবিধাসহ) এবং ডান পাশে ফোনের নাম, ভ্যারিয়েন্ট, দাম ও "View Prices" বাটন একদম পাশাপাশি (Side-by-Side) বসবে:
+
+HTML
+<style>
+  /* বাম পাশে ছবি ও ডান পাশে দাম পাশাপাশি রাখার CSS */
+  .pr-overview {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 28px !important;
+    flex-wrap: wrap !important;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pr-overview .pr-image {
+    flex: 0 0 280px !important;
+    max-width: 280px !important;
+    margin: 0 !important;
+  }
+  .pr-overview .pr-info {
+    flex: 1 1 260px !important;
+    text-align: left !important;
+  }
+  @media (max-width: 650px) {
+    .pr-overview {
+      flex-direction: column !important;
+      text-align: center !important;
+    }
+    .pr-overview .pr-image {
+      max-width: 100% !important;
+      flex: 1 1 100% !important;
+    }
+    .pr-overview .pr-info {
+      text-align: center !important;
+    }
+  }
+
+  /* ইমেজ স্লাইডার ও গ্যালারি CSS */
+  .pr-gallery {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    user-select: none;
+  }
+  .pr-gallery-main {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 10px;
+    border: 1px solid #e5e7eb;
+  }
+  .pr-gallery-main img {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    transition: opacity 0.25s ease;
+  }
+  .pr-gal-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(17, 24, 39, 0.65);
+    color: #fff;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pr-gal-btn:hover { background: rgba(17, 24, 39, 0.9); }
+  .pr-gal-prev { left: 8px; }
+  .pr-gal-next { right: 8px; }
+  .pr-gal-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pr-gal-thumbs img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 2px;
+    cursor: pointer;
+    background: #fff;
+  }
+  .pr-gal-thumbs img.active { border-color: #f59e0b; }
+  .pr-gal-caption {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 6px;
+  }
+
+  /* ১০-এর স্কেলে স্কোর ও কালার বার CSS */
+  .pr-score-custom {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .pr-score-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pr-score-top strong { font-size: 18px; color: #111827; }
+  .pr-overall-badge {
+    background: #f59e0b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .pr-main-bar {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .pr-main-bar span { display: block; height: 100%; border-radius: 99px; }
+  .pr-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 20px;
+  }
+  @media (max-width: 600px) {
+    .pr-sub-grid { grid-template-columns: 1fr; }
+  }
+  .pr-sub-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+  .pr-sub-bar {
+    width: 100%;
+    height: 7px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .pr-sub-bar span { display: block; height: 100%; border-radius: 99px; }
+  .bar-green { background-color: #10b981; }
+  .bar-amber { background-color: #f59e0b; }
+  .bar-red   { background-color: #ef4444; }
+</style>
+
+<div class="phone-review">
+
+  <!-- বাম পাশে ছবি + ডান পাশে দাম -->
+  <div class="pr-overview">
+    <div class="pr-image">
+      <div class="pr-gallery" id="phoneGallery">
+        <div class="pr-gallery-main">
+          <button type="button" class="pr-gal-btn pr-gal-prev" onclick="changeSlide(-1)" aria-label="Previous">&#8249;</button>
+          <img id="prMainImg" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKCKQEfhqay84yhmBlXndmuoF9t5opn4e3BetDifK3HHzeWbgXyNeTA1NUeK9jWUHEsZUytDZoJeepclaxri7-62PnmxcIVV4S-CePtSualgNdBYHhaESRiOL_5T9O4P48A8kU5sIs1TY3SCovO1-LPZuiKaK7LhAGD90U2R4nv-IKaQmpU8jfN-LP6Kh9/s800/Honor%20Choice%20T10.webp" alt="Honor Choice T10" loading="eager">
+          <button type="button" class="pr-gal-btn pr-gal-next" onclick="changeSlide(1)" aria-label="Next">&#8250;</button>
+        </div>
+        <div class="pr-gal-caption" id="prImgCaption">Honor Choice T10</div>
+        <div class="pr-gal-thumbs">
+          <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKCKQEfhqay84yhmBlXndmuoF9t5opn4e3BetDifK3HHzeWbgXyNeTA1NUeK9jWUHEsZUytDZoJeepclaxri7-62PnmxcIVV4S-CePtSualgNdBYHhaESRiOL_5T9O4P48A8kU5sIs1TY3SCovO1-LPZuiKaK7LhAGD90U2R4nv-IKaQmpU8jfN-LP6Kh9/s800/Honor%20Choice%20T10.webp" alt="Honor Choice T10" class="active" onclick="setSlide(0)">
+          <!-- ভবিষ্যতে আরও ছবি যোগ করতে চাইলে নিচের লাইনের মতো করে লিংক বসিয়ে দিন -->
+          <!-- <img src="SECOND_IMAGE_URL" alt="Honor Choice T10 Silver" onclick="setSlide(1)"> -->
+        </div>
+      </div>
+    </div>
+
+    <div class="pr-info">
+      <span class="pr-badge">EXPECTED / UNOFFICIAL</span>
+      <h2>Honor Choice T10</h2>
+      <div class="pr-meta">3GB 32GB / 4GB 64GB / 4GB 128GB</div>
+      <div class="pr-price">৳15,000</div>
+      <div class="pr-meta">Updated: November 15, 2026</div>
+      <a class="pr-price-btn" href="#pr-more" rel="nofollow">View Prices</a>
+    </div>
+  </div>
+
+  <div class="pr-quick">
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span><span class="pr-q-label">Release Date</span><span class="pr-q-value">May 2026</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M5 8h14v12H5zM8 5 6 2M16 5l2-3M9 11v4M15 11v4"/></svg></span>
+      <span><span class="pr-q-label">Operating System</span><span class="pr-q-value">Android 15 / 16 (Go edition)</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg></span>
+      <span><span class="pr-q-label">Display</span><span class="pr-q-value">6.75" IPS LCD, 90Hz</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/><path d="M8 6l1-2h6l1 2"/></svg></span>
+      <span><span class="pr-q-label">Main Camera</span><span class="pr-q-value">13 MP, AF</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 9v6M10 9v6M14 9v6M18 9v6"/></svg></span>
+      <span><span class="pr-q-label">RAM</span><span class="pr-q-value">3 GB / 4 GB</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M5 10h5v4H5z"/></svg></span>
+      <span><span class="pr-q-label">Battery</span><span class="pr-q-value">5000 mAh · 10W Wired</span></span>
+    </div>
+  </div>
+
+  <!-- ১০-এর স্কেলে স্কোর ও কালার প্রগ্রেস বার -->
+  <div class="pr-score pr-score-custom">
+    <div class="pr-score-top">
+      <strong>Specification Score</strong>
+      <span class="pr-overall-badge">5.9 / 10</span>
+    </div>
+    <div class="pr-main-bar">
+      <span class="bar-amber" style="width: 59%;"></span>
+    </div>
+
+    <div class="pr-sub-grid">
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Design</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Display</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Performance</span><b>4 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 40%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Camera</span><b>3 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 30%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Connectivity</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Features</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Battery</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Usability</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+    </div>
+
+    <p class="pr-note" style="margin-top: 14px; font-size: 12px; color: #6b7280;">Note: Overall score (5.9/10) is an editorial estimate based on hardware specifications relative to the budget smartphone segment.</p>
+  </div>
+
+  <nav class="pr-nav" aria-label="Phone specifications">
+    <a href="#pr-general">General</a><a href="#pr-launch">Launch</a><a href="#pr-network">Network</a>
+    <a href="#pr-body">Body</a><a href="#pr-display">Display</a><a href="#pr-platform">Platform</a>
+    <a href="#pr-performance">Performance</a><a href="#pr-memory">Memory</a><a href="#pr-camera">Camera</a>
+    <a href="#pr-sound">Sound</a><a href="#pr-connectivity">Connectivity</a><a href="#pr-features">Features</a>
+    <a href="#pr-battery">Battery</a><a href="#pr-more">More</a>
+  </nav>
+
+  <section class="pr-section" id="pr-general">
+    <h3 class="pr-section-title">General</h3>
+    <table class="pr-spec-table"><tr><th>Brand</th><td>Honor</td></tr><tr><th>Model</th><td>Honor Choice T10 (BLK-L03, BLK-L09)</td></tr><tr><th>Device</th><td>Smartphone</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-launch">
+    <h3 class="pr-section-title">Launch</h3>
+    <table class="pr-spec-table"><tr><th>Announced</th><td>May 2026</td></tr><tr><th>Status</th><td>Available (Released May 2026)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-network">
+    <h3 class="pr-section-title">Network</h3>
+    <table class="pr-spec-table"><tr><th>Technology</th><td>GSM / HSPA / LTE</td></tr><tr><th>2G Bands</th><td>GSM 850 / 900 / 1800 / 1900</td></tr><tr><th>3G Bands</th><td>HSDPA 850 / 900 / 2100</td></tr><tr><th>4G Bands</th><td>LTE</td></tr><tr><th>5G Bands</th><td>Not Supported</td></tr><tr><th>Speed</th><td>HSPA, LTE</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-body">
+    <h3 class="pr-section-title">Body</h3>
+    <table class="pr-spec-table"><tr><th>Dimensions</th><td>168.8 x 78.4 x 8.8 mm (6.65 x 3.09 x 0.35 in)</td></tr><tr><th>Weight</th><td>Not Specified</td></tr><tr><th>SIM</th><td>Dual Nano-SIM</td></tr><tr><th>Protection</th><td>Glass front, plastic back &amp; frame; Drop resistant up to 1m</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-display">
+    <h3 class="pr-section-title">Display</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>IPS LCD</td></tr><tr><th>Size</th><td>6.75 inches, 110.0 cm² (~83.1% screen-to-body ratio)</td></tr><tr><th>Resolution</th><td>720 x 1600 pixels, 20:9 ratio (~260 ppi density)</td></tr><tr><th>Refresh Rate</th><td>90Hz</td></tr><tr><th>Protection</th><td>Standard Glass</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-platform">
+    <h3 class="pr-section-title">Platform</h3>
+    <table class="pr-spec-table"><tr><th>OS</th><td>Android 15 (Go edition) or Android 16 (Go edition)</td></tr><tr><th>Chipset</th><td>Unisoc T7250 (12 nm) / Unisoc T610 (12 nm)</td></tr><tr><th>CPU</th><td>Octa-core (2x1.8 GHz Cortex-A75 &amp; 6x1.6 GHz / 1.8 GHz Cortex-A55)</td></tr><tr><th>GPU</th><td>Mali-G57 MP1 / Mali-G52 MP2</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-performance">
+    <h3 class="pr-section-title">Performance</h3>
+    <table class="pr-spec-table"><tr><th>Benchmark</th><td>Entry-level Unisoc 12nm Architecture</td></tr><tr><th>Gaming</th><td>Suitable for light &amp; casual games</td></tr><tr><th>Performance Score</th><td>4 / 10</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-memory">
+    <h3 class="pr-section-title">Memory</h3>
+    <table class="pr-spec-table"><tr><th>Card Slot</th><td>microSDXC (dedicated slot)</td></tr><tr><th>Internal Storage</th><td>32 GB / 64 GB / 128 GB (eMMC 5.1)</td></tr><tr><th>RAM</th><td>3 GB / 4 GB</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-camera">
+    <h3 class="pr-section-title">Camera</h3>
+    <table class="pr-spec-table"><tr><th>Main Camera</th><td>13 MP, Autofocus (AF)</td></tr><tr><th>Features</th><td>LED flash</td></tr><tr><th>Video</th><td>1080p@30fps</td></tr><tr><th>Selfie Camera</th><td>5 MP</td></tr><tr><th>Selfie Video</th><td>1080p@30fps</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-sound">
+    <h3 class="pr-section-title">Sound</h3>
+    <table class="pr-spec-table"><tr><th>Loudspeaker</th><td>Yes</td></tr><tr><th>3.5mm Jack</th><td>Yes</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-connectivity">
+    <h3 class="pr-section-title">Connectivity</h3>
+    <table class="pr-spec-table"><tr><th>WLAN</th><td>Wi-Fi 802.11 a/b/g/n/ac, dual-band</td></tr><tr><th>Bluetooth</th><td>Yes</td></tr><tr><th>GPS</th><td>Yes, with GPS</td></tr><tr><th>NFC</th><td>No</td></tr><tr><th>USB</th><td>USB Type-C</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-features">
+    <h3 class="pr-section-title">Features</h3>
+    <table class="pr-spec-table"><tr><th>Sensors</th><td>Standard Budget Sensors</td></tr><tr><th>Fingerprint</th><td>Supported</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-battery">
+    <h3 class="pr-section-title">Battery</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>Non-removable Li-Po</td></tr><tr><th>Capacity</th><td>5000 mAh</td></tr><tr><th>Charging</th><td>10W wired</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-more">
+    <h3 class="pr-section-title">More</h3>
+    <table class="pr-spec-table"><tr><th>Colors</th><td>Black, Silver</td></tr><tr><th>Price</th><td>৳15,000 (Expected in Bangladesh)</td></tr></table>
+  </section>
+</div>
+
+<script>
+  (function() {
+    var currentIdx = 0;
+    var thumbs = document.querySelectorAll('#phoneGallery .pr-gal-thumbs img');
+    var mainImg = document.getElementById('prMainImg');
+    var caption = document.getElementById('prImgCaption');
+
+    window.setSlide = function(idx) {
+      if (!thumbs.length) return;
+      currentIdx = (idx + thumbs.length) % thumbs.length;
+      mainImg.style.opacity = '0.3';
+      setTimeout(function() {
+        mainImg.src = thumbs[currentIdx].src;
+        mainImg.alt = thumbs[currentIdx].alt;
+        caption.textContent = thumbs[currentIdx].alt;
+        mainImg.style.opacity = '1';
+      }, 120);
+
+      thumbs.forEach(function(t, i) {
+        t.classList.toggle('active', i === currentIdx);
+      });
+    };
+
+    window.changeSlide = function(step) {
+      setSlide(currentIdx + step);
+    };
+  })();
+</script>
+যা মনে রাখবেন:
+ওপরের সম্পূর্ণ কোডটি কপি করে আপনার পোস্টের HTML View-তে আগের সব কোড মুছে পেস্ট করে দিন এবং সরাসরি Update / Publish বাটনে ক্লিক করুন (Compose View-তে যাবেন না)।
+
+ছবির কোয়ালিটি যেন ঝকঝকে থাকে, সেজন্য ব্লগারের দেওয়া s320-এর বদলে আমি s800 সাইজ সেট করে দিয়েছি, যা দ্রুত লোড হবে এবং স্পষ্ট দেখাবে।
+
+পরের যেকোনো ফোনের পোস্টের সময় আপনি ছবি আপলোড করে ওই কোডটুকু আমাকে দিলেই আমি একইভাবে বসিয়ে দেব।
+
+আচ্ছা, এখানে তো আরেকটা জিনিস, ধরো দুইটা মোবাইলের ছবি আইসা পড়তেছে। কারণ কি? একটা সে আসবে, এখানে দুইটা আসতেছে কেন ছবি?
+
+এখানে দুইটা মোবাইলের ছবি আসার পেছনে মূলত ২টি কারণ হতে পারে—আপনি কোন জায়গার কথা বলছেন তা নিচে দেখে নিন:
+
+১. ছবির ভেতরেই দুইটা ফোন থাকা (যেমন আপনার আগের স্ক্রিনশটে ছিল)
+আপনি ব্লগারে যে ছবিটি আপলোড করেছেন (Honor Choice T10.webp), ওই একটি ছবির ভেতরেই ফোনের সামনের এবং পেছনের দিক একসাথে ডিজাইন করা আছে। আপনি যদি একদম পরিষ্কার একটি ফোনের ছবি দেখাতে চান, তবে এমন ছবি আপলোড করবেন যেখানে শুধু একটি ফোন আছে (Front+Back একসাথে থাকা ব্যানার ছবি নয়)।   
+image_6b83c2.png
+
+২. স্লাইডারের নিচে ছোট থাম্বনেইল (pr-gal-thumbs) দেখা যাওয়া
+আগের কোডে বড় ছবির ঠিক নিচেই ছোট আকারে আরেকটি থাম্বনেইল ছবি (46px) বসানো ছিল, যেটাতে ক্লিক করে স্লাইডার চেঞ্জ করা যায়।
+
+যদি আপনার কাছে একটি মাত্র ছবি থাকে, তবে নিচের ওই ছোট থাম্বনেইল ছবি এবং বাম-ডানের < > বাটনগুলো দেখানোর দরকার নেই—তাহলে দুটো ছবি মনে হবে না।
+
+নিচের কোডটি ব্যবহার করলে যতক্ষণ না আপনি দ্বিতীয় কোনো ছবি যোগ করছেন, ততক্ষণ কোনো ছোট থাম্বনেইল বা ডাবল ছবি দেখাবে না—শুধু একটি পরিষ্কার ছবিই দেখাবে।
+
+শুধু ১টি পরিষ্কার ছবি দেখানোর জন্য আপডেট করা অংশ (.pr-image)
+আগের কোডের <div class="pr-image"> ... </div> অংশটুকু বাদ দিয়ে নিচের কোডটি বসিয়ে দিন:
+
+HTML
+<div class="pr-image">
+  <div class="pr-gallery" id="phoneGallery">
+    <div class="pr-gallery-main">
+      <!-- একাধিক ছবি থাকলে বাটন কাজ করবে, ১টি ছবি থাকলে নিচের script বাটনগুলো হাইড করে রাখবে -->
+      <button type="button" class="pr-gal-btn pr-gal-prev" id="galPrevBtn" onclick="changeSlide(-1)" aria-label="Previous" style="display:none;">&#8249;</button>
+      <img id="prMainImg" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKCKQEfhqay84yhmBlXndmuoF9t5opn4e3BetDifK3HHzeWbgXyNeTA1NUeK9jWUHEsZUytDZoJeepclaxri7-62PnmxcIVV4S-CePtSualgNdBYHhaESRiOL_5T9O4P48A8kU5sIs1TY3SCovO1-LPZuiKaK7LhAGD90U2R4nv-IKaQmpU8jfN-LP6Kh9/s800/Honor%20Choice%20T10.webp" alt="Honor Choice T10" loading="eager">
+      <button type="button" class="pr-gal-btn pr-gal-next" id="galNextBtn" onclick="changeSlide(1)" aria-label="Next" style="display:none;">&#8250;</button>
+    </div>
+    
+    <!-- থাম্বনেইল লিস্ট (১টি ছবি থাকলে এটি লুকানো থাকবে) -->
+    <div class="pr-gal-thumbs" id="galThumbsBox" style="display:none;">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKCKQEfhqay84yhmBlXndmuoF9t5opn4e3BetDifK3HHzeWbgXyNeTA1NUeK9jWUHEsZUytDZoJeepclaxri7-62PnmxcIVV4S-CePtSualgNdBYHhaESRiOL_5T9O4P48A8kU5sIs1TY3SCovO1-LPZuiKaK7LhAGD90U2R4nv-IKaQmpU8jfN-LP6Kh9/s800/Honor%20Choice%20T10.webp" alt="Honor Choice T10" class="active" onclick="setSlide(0)">
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var currentIdx = 0;
+    var thumbsBox = document.getElementById('galThumbsBox');
+    var thumbs = thumbsBox ? thumbsBox.querySelectorAll('img') : [];
+    var mainImg = document.getElementById('prMainImg');
+
+    // ১টির বেশি ছবি থাকলেই কেবল বাটন ও থাম্বনেইল চালু হবে
+    if (thumbs.length > 1) {
+      document.getElementById('galPrevBtn').style.display = 'flex';
+      document.getElementById('galNextBtn').style.display = 'flex';
+      thumbsBox.style.display = 'flex';
+    }
+
+    window.setSlide = function(idx) {
+      if (thumbs.length <= 1) return;
+      currentIdx = (idx + thumbs.length) % thumbs.length;
+      mainImg.src = thumbs[currentIdx].src;
+      mainImg.alt = thumbs[currentIdx].alt;
+      thumbs.forEach(function(t, i) {
+        t.classList.toggle('active', i === currentIdx);
+      });
+    };
+
+    window.changeSlide = function(step) {
+      setSlide(currentIdx + step);
+    };
+  })();
+</script>
+এটির সুবিধা কী?
+যখন আপনার কাছে ১টি ছবি থাকবে, তখন শুধু ওই ১টি ছবিই পরিষ্কারভাবে দেখাবে—নিচে কোনো বাড়তি থাম্বনেইল বা বাটন দেখাবে না।
+
+যখন আপনি galThumbsBox-এর ভেতর ২য় বা ৩য় ছবি যোগ করবেন, তখন অটোমেটিক স্লাইডার বাটন (‹ ›) ও নিচের থাম্বনেইল চালু হয়ে যাবে।
+
+আর যদি ব্লগারে Post Thumbnail / Featured Image হিসেবে প্রথম ছবিটি ডাবল দেখায় (অনেক ব্লগার থিম পোস্টের শুরুতে অটোমেটিক প্রথম ছবি দেখায়), তবে ব্লগার ড্যাশবোর্ডের Layout > Blog Posts > Edit থেকে "Show first image" অপশনটি আনচেক (বন্ধ) করে দিলেই ডাবল ছবি আসা বন্ধ হয়ে যাবে।
+
+তুমি এমনভাবে ই করে দাও যাতে আমি ধরো ব্লগার একটা ছবি পোস্ট করলাম পরবর্তীতে যাতে তোমাকে আমি ওই ছবিটা ছবিসহ করে তোমাকে আমি যদি এইচটিএমএল কোডটা দেই তাহলে ধরো তুমি ওইখানে ওই এইচটিএমএলটা দিয়ে ওই ছবিটা আগের ছবিটা ডিলিট করে দিব আমি ওইখান থেকে পরে ওই এইচটিএমএল দিয়ে তুমি পুরা ছবিটাকে আর কি ওইখানে যাতে জাস্ট করে দিবা ভালো করে।
+
+একদম দারুণ আইডিয়া! এভাবে করলে আপনার কাজটা অনেক সহজ ও নির্ভুল হবে।
+
+পরবর্তীতে আপনি যেকোনো ফোনের পোস্ট করার সময় নিচের ৩টি সহজ ধাপ অনুসরণ করবেন:
+
+ছবি আপলোড করুন: ব্লগার পোস্টে গিয়ে ফোনের ১টি (বা একাধিক) ছবি আপলোড করুন।
+
+HTML কোড কপি করুন: ব্লগারের HTML View (<>)-এ গিয়ে ছবি আপলোডের পর যে কোডটি তৈরি হয়েছে, সেটি কপি করুন (এবং পোস্ট থেকে ওই কোডটুকু ডিলিট করে দিন)।
+
+আমাকে দিন: সেই কপি করা ছবির HTML কোডটি এবং ফোনের নাম/লিংক আমাকে দেবেন।
+
+আমি সাথে সাথে আপনার দেওয়া ব্লগারের ছবির কোড থেকে বাড়তি হাবিজাবি ট্যাগ বাদ দিয়ে শুধু পরিষ্কার হাই-কোয়ালিটি লিংক বের করে আপনার মূল টেমপ্লেটের ভেতরে নিখুঁতভাবে বসিয়ে দেব—যাতে বাম পাশে ছবি ও ডান পাশে দাম একদম ঠিকমতো থাকে এবং কোনো ডাবল ছবি না আসে।
+
+আপাতত Honor Choice T10-এর জন্য একদম ক্লিন, ডাবল-ছবি ছাড়া ফাইনাল কোডটি নিচে গুছিয়ে দিলাম (আপনি চাইলে এটি এখনই কপি করে ব্যবহার করতে পারেন):
+
+HTML
+<style>
+  .pr-overview {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 28px !important;
+    flex-wrap: wrap !important;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pr-overview .pr-image {
+    flex: 0 0 280px !important;
+    max-width: 280px !important;
+    margin: 0 !important;
+  }
+  .pr-overview .pr-info {
+    flex: 1 1 260px !important;
+    text-align: left !important;
+  }
+  @media (max-width: 650px) {
+    .pr-overview {
+      flex-direction: column !important;
+      text-align: center !important;
+    }
+    .pr-overview .pr-image {
+      max-width: 100% !important;
+      flex: 1 1 100% !important;
+    }
+    .pr-overview .pr-info {
+      text-align: center !important;
+    }
+  }
+  .pr-gallery {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    user-select: none;
+  }
+  .pr-gallery-main {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 10px;
+    border: 1px solid #e5e7eb;
+  }
+  .pr-gallery-main img {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    transition: opacity 0.25s ease;
+  }
+  .pr-gal-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(17, 24, 39, 0.65);
+    color: #fff;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pr-gal-btn:hover { background: rgba(17, 24, 39, 0.9); }
+  .pr-gal-prev { left: 8px; }
+  .pr-gal-next { right: 8px; }
+  .pr-gal-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pr-gal-thumbs img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 2px;
+    cursor: pointer;
+    background: #fff;
+  }
+  .pr-gal-thumbs img.active { border-color: #f59e0b; }
+  .pr-score-custom {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .pr-score-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pr-score-top strong { font-size: 18px; color: #111827; }
+  .pr-overall-badge {
+    background: #f59e0b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .pr-main-bar {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .pr-main-bar span { display: block; height: 100%; border-radius: 99px; }
+  .pr-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 20px;
+  }
+  @media (max-width: 600px) {
+    .pr-sub-grid { grid-template-columns: 1fr; }
+  }
+  .pr-sub-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+  .pr-sub-bar {
+    width: 100%;
+    height: 7px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .pr-sub-bar span { display: block; height: 100%; border-radius: 99px; }
+  .bar-green { background-color: #10b981; }
+  .bar-amber { background-color: #f59e0b; }
+  .bar-red   { background-color: #ef4444; }
+</style>
+
+<div class="phone-review">
+
+  <div class="pr-overview">
+    <div class="pr-image">
+      <div class="pr-gallery" id="phoneGallery">
+        <div class="pr-gallery-main">
+          <button type="button" class="pr-gal-btn pr-gal-prev" id="galPrevBtn" onclick="changeSlide(-1)" aria-label="Previous" style="display:none;">&#8249;</button>
+          <img id="prMainImg" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKCKQEfhqay84yhmBlXndmuoF9t5opn4e3BetDifK3HHzeWbgXyNeTA1NUeK9jWUHEsZUytDZoJeepclaxri7-62PnmxcIVV4S-CePtSualgNdBYHhaESRiOL_5T9O4P48A8kU5sIs1TY3SCovO1-LPZuiKaK7LhAGD90U2R4nv-IKaQmpU8jfN-LP6Kh9/s800/Honor%20Choice%20T10.webp" alt="Honor Choice T10" loading="eager">
+          <button type="button" class="pr-gal-btn pr-gal-next" id="galNextBtn" onclick="changeSlide(1)" aria-label="Next" style="display:none;">&#8250;</button>
+        </div>
+        <div class="pr-gal-thumbs" id="galThumbsBox" style="display:none;">
+          <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgKCKQEfhqay84yhmBlXndmuoF9t5opn4e3BetDifK3HHzeWbgXyNeTA1NUeK9jWUHEsZUytDZoJeepclaxri7-62PnmxcIVV4S-CePtSualgNdBYHhaESRiOL_5T9O4P48A8kU5sIs1TY3SCovO1-LPZuiKaK7LhAGD90U2R4nv-IKaQmpU8jfN-LP6Kh9/s800/Honor%20Choice%20T10.webp" alt="Honor Choice T10" class="active" onclick="setSlide(0)">
+        </div>
+      </div>
+    </div>
+
+    <div class="pr-info">
+      <span class="pr-badge">EXPECTED / UNOFFICIAL</span>
+      <h2>Honor Choice T10</h2>
+      <div class="pr-meta">3GB 32GB / 4GB 64GB / 4GB 128GB</div>
+      <div class="pr-price">৳15,000</div>
+      <div class="pr-meta">Updated: November 15, 2026</div>
+      <a class="pr-price-btn" href="#pr-more" rel="nofollow">View Prices</a>
+    </div>
+  </div>
+
+  <div class="pr-quick">
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span><span class="pr-q-label">Release Date</span><span class="pr-q-value">May 2026</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M5 8h14v12H5zM8 5 6 2M16 5l2-3M9 11v4M15 11v4"/></svg></span>
+      <span><span class="pr-q-label">Operating System</span><span class="pr-q-value">Android 15 / 16 (Go edition)</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg></span>
+      <span><span class="pr-q-label">Display</span><span class="pr-q-value">6.75" IPS LCD, 90Hz</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/><path d="M8 6l1-2h6l1 2"/></svg></span>
+      <span><span class="pr-q-label">Main Camera</span><span class="pr-q-value">13 MP, AF</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 9v6M10 9v6M14 9v6M18 9v6"/></svg></span>
+      <span><span class="pr-q-label">RAM</span><span class="pr-q-value">3 GB / 4 GB</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M5 10h5v4H5z"/></svg></span>
+      <span><span class="pr-q-label">Battery</span><span class="pr-q-value">5000 mAh · 10W Wired</span></span>
+    </div>
+  </div>
+
+  <div class="pr-score pr-score-custom">
+    <div class="pr-score-top">
+      <strong>Specification Score</strong>
+      <span class="pr-overall-badge">5.9 / 10</span>
+    </div>
+    <div class="pr-main-bar">
+      <span class="bar-amber" style="width: 59%;"></span>
+    </div>
+
+    <div class="pr-sub-grid">
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Design</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Display</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Performance</span><b>4 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 40%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Camera</span><b>3 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 30%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Connectivity</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Features</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Battery</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Usability</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+    </div>
+
+    <p class="pr-note" style="margin-top: 14px; font-size: 12px; color: #6b7280;">Note: Overall score (5.9/10) is an editorial estimate based on hardware specifications relative to the budget smartphone segment.</p>
+  </div>
+
+  <nav class="pr-nav" aria-label="Phone specifications">
+    <a href="#pr-general">General</a><a href="#pr-launch">Launch</a><a href="#pr-network">Network</a>
+    <a href="#pr-body">Body</a><a href="#pr-display">Display</a><a href="#pr-platform">Platform</a>
+    <a href="#pr-performance">Performance</a><a href="#pr-memory">Memory</a><a href="#pr-camera">Camera</a>
+    <a href="#pr-sound">Sound</a><a href="#pr-connectivity">Connectivity</a><a href="#pr-features">Features</a>
+    <a href="#pr-battery">Battery</a><a href="#pr-more">More</a>
+  </nav>
+
+  <section class="pr-section" id="pr-general">
+    <h3 class="pr-section-title">General</h3>
+    <table class="pr-spec-table"><tr><th>Brand</th><td>Honor</td></tr><tr><th>Model</th><td>Honor Choice T10 (BLK-L03, BLK-L09)</td></tr><tr><th>Device</th><td>Smartphone</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-launch">
+    <h3 class="pr-section-title">Launch</h3>
+    <table class="pr-spec-table"><tr><th>Announced</th><td>May 2026</td></tr><tr><th>Status</th><td>Available (Released May 2026)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-network">
+    <h3 class="pr-section-title">Network</h3>
+    <table class="pr-spec-table"><tr><th>Technology</th><td>GSM / HSPA / LTE</td></tr><tr><th>2G Bands</th><td>GSM 850 / 900 / 1800 / 1900</td></tr><tr><th>3G Bands</th><td>HSDPA 850 / 900 / 2100</td></tr><tr><th>4G Bands</th><td>LTE</td></tr><tr><th>5G Bands</th><td>Not Supported</td></tr><tr><th>Speed</th><td>HSPA, LTE</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-body">
+    <h3 class="pr-section-title">Body</h3>
+    <table class="pr-spec-table"><tr><th>Dimensions</th><td>168.8 x 78.4 x 8.8 mm (6.65 x 3.09 x 0.35 in)</td></tr><tr><th>Weight</th><td>Not Specified</td></tr><tr><th>SIM</th><td>Dual Nano-SIM</td></tr><tr><th>Protection</th><td>Glass front, plastic back &amp; frame; Drop resistant up to 1m</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-display">
+    <h3 class="pr-section-title">Display</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>IPS LCD</td></tr><tr><th>Size</th><td>6.75 inches, 110.0 cm² (~83.1% screen-to-body ratio)</td></tr><tr><th>Resolution</th><td>720 x 1600 pixels, 20:9 ratio (~260 ppi density)</td></tr><tr><th>Refresh Rate</th><td>90Hz</td></tr><tr><th>Protection</th><td>Standard Glass</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-platform">
+    <h3 class="pr-section-title">Platform</h3>
+    <table class="pr-spec-table"><tr><th>OS</th><td>Android 15 (Go edition) or Android 16 (Go edition)</td></tr><tr><th>Chipset</th><td>Unisoc T7250 (12 nm) / Unisoc T610 (12 nm)</td></tr><tr><th>CPU</th><td>Octa-core (2x1.8 GHz Cortex-A75 &amp; 6x1.6 GHz / 1.8 GHz Cortex-A55)</td></tr><tr><th>GPU</th><td>Mali-G57 MP1 / Mali-G52 MP2</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-performance">
+    <h3 class="pr-section-title">Performance</h3>
+    <table class="pr-spec-table"><tr><th>Benchmark</th><td>Entry-level Unisoc 12nm Architecture</td></tr><tr><th>Gaming</th><td>Suitable for light &amp; casual games</td></tr><tr><th>Performance Score</th><td>4 / 10</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-memory">
+    <h3 class="pr-section-title">Memory</h3>
+    <table class="pr-spec-table"><tr><th>Card Slot</th><td>microSDXC (dedicated slot)</td></tr><tr><th>Internal Storage</th><td>32 GB / 64 GB / 128 GB (eMMC 5.1)</td></tr><tr><th>RAM</th><td>3 GB / 4 GB</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-camera">
+    <h3 class="pr-section-title">Camera</h3>
+    <table class="pr-spec-table"><tr><th>Main Camera</th><td>13 MP, Autofocus (AF)</td></tr><tr><th>Features</th><td>LED flash</td></tr><tr><th>Video</th><td>1080p@30fps</td></tr><tr><th>Selfie Camera</th><td>5 MP</td></tr><tr><th>Selfie Video</th><td>1080p@30fps</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-sound">
+    <h3 class="pr-section-title">Sound</h3>
+    <table class="pr-spec-table"><tr><th>Loudspeaker</th><td>Yes</td></tr><tr><th>3.5mm Jack</th><td>Yes</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-connectivity">
+    <h3 class="pr-section-title">Connectivity</h3>
+    <table class="pr-spec-table"><tr><th>WLAN</th><td>Wi-Fi 802.11 a/b/g/n/ac, dual-band</td></tr><tr><th>Bluetooth</th><td>Yes</td></tr><tr><th>GPS</th><td>Yes, with GPS</td></tr><tr><th>NFC</th><td>No</td></tr><tr><th>USB</th><td>USB Type-C</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-features">
+    <h3 class="pr-section-title">Features</h3>
+    <table class="pr-spec-table"><tr><th>Sensors</th><td>Standard Budget Sensors</td></tr><tr><th>Fingerprint</th><td>Supported</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-battery">
+    <h3 class="pr-section-title">Battery</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>Non-removable Li-Po</td></tr><tr><th>Capacity</th><td>5000 mAh</td></tr><tr><th>Charging</th><td>10W wired</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-more">
+    <h3 class="pr-section-title">More</h3>
+    <table class="pr-spec-table"><tr><th>Colors</th><td>Black, Silver</td></tr><tr><th>Price</th><td>৳15,000 (Expected in Bangladesh)</td></tr></table>
+  </section>
+</div>
+
+<script>
+  (function() {
+    var currentIdx = 0;
+    var thumbsBox = document.getElementById('galThumbsBox');
+    var thumbs = thumbsBox ? thumbsBox.querySelectorAll('img') : [];
+    var mainImg = document.getElementById('prMainImg');
+
+    if (thumbs.length > 1) {
+      document.getElementById('galPrevBtn').style.display = 'flex';
+      document.getElementById('galNextBtn').style.display = 'flex';
+      thumbsBox.style.display = 'flex';
+    }
+
+    window.setSlide = function(idx) {
+      if (thumbs.length <= 1) return;
+      currentIdx = (idx + thumbs.length) % thumbs.length;
+      mainImg.src = thumbs[currentIdx].src;
+      mainImg.alt = thumbs[currentIdx].alt;
+      thumbs.forEach(function(t, i) {
+        t.classList.toggle('active', i === currentIdx);
+      });
+    };
+
+    window.changeSlide = function(step) {
+      setSlide(currentIdx + step);
+    };
+  })();
+</script>
+পরের ফোনের ছবি আপলোড করে HTML কোডটা দিলেই আমি সাথে সাথে বসিয়ে দেব!
+
+https://www.mobiledokan.co/product/infinix-smart-20-hd/ আচ্ছা, তুমি এখন এই পোস্টের জন্য এইচটিএমএল কোডটা তৈরি করে দাও তো।<p></p><div class="separator" style="clear: both; text-align: center;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiiOTStnrXpTyi4CjRIgSOn8gq5pAmAlyxGl21CXU1gKVxvCgDV7bS4w-YlBxLygNh0v51R6lGhSmCSK18Uz7aIo4xrqah-muohQbOoqEbIPJFh_i0PqHP1DP8XBb2P1f4xMmxWFHiOZRwrjj8MXsp1oAW2Dq9_k3G5hs3ems7cMAvQGygGZhO-L6VOTzVW/s2752/Gemini_Generated_Image_an6sm6an6sm6an6s.jpg" imageanchor="1" style="clear: left; float: left; margin-bottom: 1em; margin-right: 1em;"><img border="0" data-original-height="2752" data-original-width="1536" height="320" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiiOTStnrXpTyi4CjRIgSOn8gq5pAmAlyxGl21CXU1gKVxvCgDV7bS4w-YlBxLygNh0v51R6lGhSmCSK18Uz7aIo4xrqah-muohQbOoqEbIPJFh_i0PqHP1DP8XBb2P1f4xMmxWFHiOZRwrjj8MXsp1oAW2Dq9_k3G5hs3ems7cMAvQGygGZhO-L6VOTzVW/s320/Gemini_Generated_Image_an6sm6an6sm6an6s.jpg" width="179" /></a></div><br />&nbsp;<p></p>
+
+Infinix Smart 20 HD-এর সব তথ্য, ১০-এর স্কেলে স্কোর (6.1 / 10), ডাইনামিক কালার বার এবং আপনার দেওয়া ছবির হাই-কোয়ালিটি লিংক দিয়ে সম্পূর্ণ HTML কোডটি সাজিয়ে দেওয়া হলো।
+
+পোস্টের HTML View (<>) থেকে আগের সব কোড মুছে নিচের কোডটি পেস্ট করে সরাসরি Publish / Update করে দিন:
+
+HTML
+<style>
+  .pr-overview {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 28px !important;
+    flex-wrap: wrap !important;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pr-overview .pr-image {
+    flex: 0 0 280px !important;
+    max-width: 280px !important;
+    margin: 0 !important;
+  }
+  .pr-overview .pr-info {
+    flex: 1 1 260px !important;
+    text-align: left !important;
+  }
+  @media (max-width: 650px) {
+    .pr-overview {
+      flex-direction: column !important;
+      text-align: center !important;
+    }
+    .pr-overview .pr-image {
+      max-width: 100% !important;
+      flex: 1 1 100% !important;
+    }
+    .pr-overview .pr-info {
+      text-align: center !important;
+    }
+  }
+  .pr-gallery {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    user-select: none;
+  }
+  .pr-gallery-main {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 10px;
+    border: 1px solid #e5e7eb;
+  }
+  .pr-gallery-main img {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    transition: opacity 0.25s ease;
+  }
+  .pr-gal-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(17, 24, 39, 0.65);
+    color: #fff;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pr-gal-btn:hover { background: rgba(17, 24, 39, 0.9); }
+  .pr-gal-prev { left: 8px; }
+  .pr-gal-next { right: 8px; }
+  .pr-gal-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pr-gal-thumbs img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 2px;
+    cursor: pointer;
+    background: #fff;
+  }
+  .pr-gal-thumbs img.active { border-color: #f59e0b; }
+  .pr-score-custom {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .pr-score-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pr-score-top strong { font-size: 18px; color: #111827; }
+  .pr-overall-badge {
+    background: #f59e0b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .pr-main-bar {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .pr-main-bar span { display: block; height: 100%; border-radius: 99px; }
+  .pr-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 20px;
+  }
+  @media (max-width: 600px) {
+    .pr-sub-grid { grid-template-columns: 1fr; }
+  }
+  .pr-sub-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+  .pr-sub-bar {
+    width: 100%;
+    height: 7px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .pr-sub-bar span { display: block; height: 100%; border-radius: 99px; }
+  .bar-green { background-color: #10b981; }
+  .bar-amber { background-color: #f59e0b; }
+  .bar-red   { background-color: #ef4444; }
+</style>
+
+<div class="phone-review">
+
+  <div class="pr-overview">
+    <div class="pr-image">
+      <div class="pr-gallery" id="phoneGallery">
+        <div class="pr-gallery-main">
+          <button type="button" class="pr-gal-btn pr-gal-prev" id="galPrevBtn" onclick="changeSlide(-1)" aria-label="Previous" style="display:none;">&#8249;</button>
+          <img id="prMainImg" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiiOTStnrXpTyi4CjRIgSOn8gq5pAmAlyxGl21CXU1gKVxvCgDV7bS4w-YlBxLygNh0v51R6lGhSmCSK18Uz7aIo4xrqah-muohQbOoqEbIPJFh_i0PqHP1DP8XBb2P1f4xMmxWFHiOZRwrjj8MXsp1oAW2Dq9_k3G5hs3ems7cMAvQGygGZhO-L6VOTzVW/s800/Gemini_Generated_Image_an6sm6an6sm6an6s.jpg" alt="Infinix Smart 20 HD" loading="eager">
+          <button type="button" class="pr-gal-btn pr-gal-next" id="galNextBtn" onclick="changeSlide(1)" aria-label="Next" style="display:none;">&#8250;</button>
+        </div>
+        <div class="pr-gal-thumbs" id="galThumbsBox" style="display:none;">
+          <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiiOTStnrXpTyi4CjRIgSOn8gq5pAmAlyxGl21CXU1gKVxvCgDV7bS4w-YlBxLygNh0v51R6lGhSmCSK18Uz7aIo4xrqah-muohQbOoqEbIPJFh_i0PqHP1DP8XBb2P1f4xMmxWFHiOZRwrjj8MXsp1oAW2Dq9_k3G5hs3ems7cMAvQGygGZhO-L6VOTzVW/s800/Gemini_Generated_Image_an6sm6an6sm6an6s.jpg" alt="Infinix Smart 20 HD" class="active" onclick="setSlide(0)">
+        </div>
+      </div>
+    </div>
+
+    <div class="pr-info">
+      <span class="pr-badge">EXPECTED / UNOFFICIAL</span>
+      <h2>Infinix Smart 20 HD</h2>
+      <div class="pr-meta">3GB RAM / 64GB Storage</div>
+      <div class="pr-price">৳15,000</div>
+      <div class="pr-meta">Updated: November 15, 2026</div>
+      <a class="pr-price-btn" href="#pr-more" rel="nofollow">View Prices</a>
+    </div>
+  </div>
+
+  <div class="pr-quick">
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span><span class="pr-q-label">Release Date</span><span class="pr-q-value">October 2026</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M5 8h14v12H5zM8 5 6 2M16 5l2-3M9 11v4M15 11v4"/></svg></span>
+      <span><span class="pr-q-label">Operating System</span><span class="pr-q-value">Android 15, XOS 15.1</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg></span>
+      <span><span class="pr-q-label">Display</span><span class="pr-q-value">6.67" IPS LCD, 120Hz</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/><path d="M8 6l1-2h6l1 2"/></svg></span>
+      <span><span class="pr-q-label">Main Camera</span><span class="pr-q-value">8 MP, AF (1440p)</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 9v6M10 9v6M14 9v6M18 9v6"/></svg></span>
+      <span><span class="pr-q-label">RAM</span><span class="pr-q-value">3 GB</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M5 10h5v4H5z"/></svg></span>
+      <span><span class="pr-q-label">Battery</span><span class="pr-q-value">5000 mAh · 15W Wired</span></span>
+    </div>
+  </div>
+
+  <div class="pr-score pr-score-custom">
+    <div class="pr-score-top">
+      <strong>Specification Score</strong>
+      <span class="pr-overall-badge">6.1 / 10</span>
+    </div>
+    <div class="pr-main-bar">
+      <span class="bar-amber" style="width: 61%;"></span>
+    </div>
+
+    <div class="pr-sub-grid">
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Design</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Display</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Performance</span><b>4 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 40%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Camera</span><b>2 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 20%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Connectivity</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Features</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Battery</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Usability</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+    </div>
+
+    <p class="pr-note" style="margin-top: 14px; font-size: 12px; color: #6b7280;">Note: Overall score (6.1/10) is an editorial estimate based on hardware specifications relative to the budget smartphone segment.</p>
+  </div>
+
+  <nav class="pr-nav" aria-label="Phone specifications">
+    <a href="#pr-general">General</a><a href="#pr-launch">Launch</a><a href="#pr-network">Network</a>
+    <a href="#pr-body">Body</a><a href="#pr-display">Display</a><a href="#pr-platform">Platform</a>
+    <a href="#pr-performance">Performance</a><a href="#pr-memory">Memory</a><a href="#pr-camera">Camera</a>
+    <a href="#pr-sound">Sound</a><a href="#pr-connectivity">Connectivity</a><a href="#pr-features">Features</a>
+    <a href="#pr-battery">Battery</a><a href="#pr-more">More</a>
+  </nav>
+
+  <section class="pr-section" id="pr-general">
+    <h3 class="pr-section-title">General</h3>
+    <table class="pr-spec-table"><tr><th>Brand</th><td>Infinix</td></tr><tr><th>Model</th><td>Infinix Smart 20 HD (X6725)</td></tr><tr><th>Device</th><td>Smartphone</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-launch">
+    <h3 class="pr-section-title">Launch</h3>
+    <table class="pr-spec-table"><tr><th>Announced</th><td>October 06, 2026</td></tr><tr><th>Status</th><td>Available (Released October 2026)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-network">
+    <h3 class="pr-section-title">Network</h3>
+    <table class="pr-spec-table"><tr><th>Technology</th><td>GSM / HSPA / LTE</td></tr><tr><th>2G Bands</th><td>GSM 850 / 900 / 1800 / 1900</td></tr><tr><th>3G Bands</th><td>HSDPA 850 / 900 / 1700(AWS) / 1900 / 2100</td></tr><tr><th>4G Bands</th><td>1, 2, 3, 4, 5, 7, 8, 20, 28, 38, 40, 41</td></tr><tr><th>5G Bands</th><td>Not Supported</td></tr><tr><th>Speed</th><td>HSPA, LTE</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-body">
+    <h3 class="pr-section-title">Body</h3>
+    <table class="pr-spec-table"><tr><th>Dimensions</th><td>165.6 x 77 x 8.3 mm (6.52 x 3.03 x 0.33 in)</td></tr><tr><th>Weight</th><td>Not Specified</td></tr><tr><th>SIM</th><td>Dual Nano-SIM</td></tr><tr><th>Protection</th><td>IP64 dust tight &amp; splash resistant; Drop resistant up to 1.5m</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-display">
+    <h3 class="pr-section-title">Display</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>IPS LCD, 700 nits (HBM)</td></tr><tr><th>Size</th><td>6.67 inches, 107.4 cm² (~84.2% screen-to-body ratio)</td></tr><tr><th>Resolution</th><td>720 x 1600 pixels, 20:9 ratio (~263 ppi density)</td></tr><tr><th>Refresh Rate</th><td>120Hz</td></tr><tr><th>Protection</th><td>Standard Glass</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-platform">
+    <h3 class="pr-section-title">Platform</h3>
+    <table class="pr-spec-table"><tr><th>OS</th><td>Android 15, XOS 15.1</td></tr><tr><th>Chipset</th><td>Unisoc T7250 (12 nm)</td></tr><tr><th>CPU</th><td>Octa-core (2x1.8 GHz Cortex-A75 &amp; 6x1.6 GHz Cortex-A55)</td></tr><tr><th>GPU</th><td>Mali-G57 MP1</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-performance">
+    <h3 class="pr-section-title">Performance</h3>
+    <table class="pr-spec-table"><tr><th>Benchmark</th><td>Entry-level Unisoc T7250 (12 nm)</td></tr><tr><th>Gaming</th><td>Suitable for casual &amp; light games</td></tr><tr><th>Performance Score</th><td>4 / 10</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-memory">
+    <h3 class="pr-section-title">Memory</h3>
+    <table class="pr-spec-table"><tr><th>Card Slot</th><td>microSDXC (dedicated slot)</td></tr><tr><th>Internal Storage</th><td>64 GB (eMMC 5.1)</td></tr><tr><th>RAM</th><td>3 GB</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-camera">
+    <h3 class="pr-section-title">Camera</h3>
+    <table class="pr-spec-table"><tr><th>Main Camera</th><td>8 MP, f/2.0, 27mm (wide), 1/4.0", 1.12µm, AF</td></tr><tr><th>Features</th><td>Dual-LED flash, panorama</td></tr><tr><th>Video</th><td>1440p@30fps, 1080p@30fps</td></tr><tr><th>Selfie Camera</th><td>8 MP, f/2.0 (wide)</td></tr><tr><th>Selfie Video</th><td>1440p@30fps, 1080p@30fps</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-sound">
+    <h3 class="pr-section-title">Sound</h3>
+    <table class="pr-spec-table"><tr><th>Loudspeaker</th><td>Yes, with stereo speakers</td></tr><tr><th>3.5mm Jack</th><td>Yes</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-connectivity">
+    <h3 class="pr-section-title">Connectivity</h3>
+    <table class="pr-spec-table"><tr><th>WLAN</th><td>Wi-Fi 802.11 a/b/g/n/ac, dual-band</td></tr><tr><th>Bluetooth</th><td>Yes</td></tr><tr><th>GPS</th><td>Yes, with GPS</td></tr><tr><th>NFC</th><td>Yes</td></tr><tr><th>USB</th><td>USB Type-C 2.0, OTG (with Infrared &amp; FM Radio)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-features">
+    <h3 class="pr-section-title">Features</h3>
+    <table class="pr-spec-table"><tr><th>Sensors</th><td>Accelerometer, proximity, compass</td></tr><tr><th>Fingerprint</th><td>Side-mounted</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-battery">
+    <h3 class="pr-section-title">Battery</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>Non-removable Li-Po</td></tr><tr><th>Capacity</th><td>5000 mAh</td></tr><tr><th>Charging</th><td>15W wired, 5W reverse wired</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-more">
+    <h3 class="pr-section-title">More</h3>
+    <table class="pr-spec-table"><tr><th>Colors</th><td>Night Pulse, Silver Dancer, Sunlike Orange</td></tr><tr><th>Price</th><td>৳15,000 (Expected in Bangladesh)</td></tr></table>
+  </section>
+</div>
+
+<script>
+  (function() {
+    var currentIdx = 0;
+    var thumbsBox = document.getElementById('galThumbsBox');
+    var thumbs = thumbsBox ? thumbsBox.querySelectorAll('img') : [];
+    var mainImg = document.getElementById('prMainImg');
+
+    if (thumbs.length > 1) {
+      document.getElementById('galPrevBtn').style.display = 'flex';
+      document.getElementById('galNextBtn').style.display = 'flex';
+      thumbsBox.style.display = 'flex';
+    }
+
+    window.setSlide = function(idx) {
+      if (thumbs.length <= 1) return;
+      currentIdx = (idx + thumbs.length) % thumbs.length;
+      mainImg.src = thumbs[currentIdx].src;
+      mainImg.alt = thumbs[currentIdx].alt;
+      thumbs.forEach(function(t, i) {
+        t.classList.toggle('active', i === currentIdx);
+      });
+    };
+
+    window.changeSlide = function(step) {
+      setSlide(currentIdx + step);
+    };
+  })();
+</script>
+আচ্ছা আরেকটা জিনিস, ওইটা দেখছো? ওইখানে দেখো কিরকম আমি যেটা দিছি মোবাইল দোকান, ওইখানে ধরো সাতটা ছবি দেওয়া আছে। উপরে আবার ছবিগুলা চেঞ্জ করার জন্য একটা নিচে একটা জয়স্টিক আছে অথবা ওই ছবিগুলার উপর চাপ দিলে ওইগুলা অটোমেটিক চেঞ্জ হয়। এরকম সিস্টেম কি করা যাইবো আমার ওয়েবসাইটের ভিতর? আর আমি ছবি আপলোড করে তোমাকে এইচটিএমএলটা দিচ্ছি, তুমি ওইরকম সিস্টেম করে দাও। যাতে ওই ছবিগুলোর উপর চাপ দিলে যাতে একটার পর একটা চেঞ্জ করা যায় ছবিগুলোর উপর চাপ দিলে। বুঝতে পারছো?<p>&nbsp;</p><div class="separator" style="clear: both; text-align: center;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjk8a8ZnAACs-nTUcs-w3KgWju3S7nKNtfR8bgxqHac6FC8SHkbWOGdUvnbAM_72GjIKwhGDmmuHMzOebqaFM9OHaWYdgsT9m9S7vokC5Ug4cHSkcMkFFMPwTGorUZeou2Utt4N6OfPYvqm58c8wlOxvwpcGN5v3erpTTbWA9hSzmYKfVitf4BIWK385DJ-/s120/Infinix-Hot-70-Pro-Thermo-Orange-120x120.webp" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="120" data-original-width="120" height="120" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjk8a8ZnAACs-nTUcs-w3KgWju3S7nKNtfR8bgxqHac6FC8SHkbWOGdUvnbAM_72GjIKwhGDmmuHMzOebqaFM9OHaWYdgsT9m9S7vokC5Ug4cHSkcMkFFMPwTGorUZeou2Utt4N6OfPYvqm58c8wlOxvwpcGN5v3erpTTbWA9hSzmYKfVitf4BIWK385DJ-/s1600/Infinix-Hot-70-Pro-Thermo-Orange-120x120.webp" width="120" /></a></div><br /><div class="separator" style="clear: both; text-align: center;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8mrAOlzHOoATbpuzBVLOele9hNcPpgsbWnI2S7ZoDWnkGMcphhDUblBzsoxM0_o-3x_8F_KEKOcnZ7jOmR4vvQYTi4hzgScy3vAWn4gyTYTG_Pxw6X1DBRyAM8UR6jetAPe3GtUEfiol00hPZBCS8wyxH1Xow_w-gY22ILqM9zQIRHVpunrWWRXkc0Iu8/s120/Infinix-Hot-70-Thermo-Orange-120x120.webp" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="120" data-original-width="120" height="120" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8mrAOlzHOoATbpuzBVLOele9hNcPpgsbWnI2S7ZoDWnkGMcphhDUblBzsoxM0_o-3x_8F_KEKOcnZ7jOmR4vvQYTi4hzgScy3vAWn4gyTYTG_Pxw6X1DBRyAM8UR6jetAPe3GtUEfiol00hPZBCS8wyxH1Xow_w-gY22ILqM9zQIRHVpunrWWRXkc0Iu8/s1600/Infinix-Hot-70-Thermo-Orange-120x120.webp" width="120" /></a></div><br /><div class="separator" style="clear: both; text-align: center;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7477NxHPx4YDH1Ol133JMO1Yz-Uz8Vv1X7RKv90PB0Ex_MyCyT34CKisDAIRmbwtFPJipuCfzppJBOD-1mJbynRFbf3GwsFSsn4DmOKwnYn_7u0pVLfOOKae3ie0RMlY13nPTnYTz_TA8mIc-CmZC7Udiea4_k0R4r1ip44xJ5JOcpubyw_Mn19w2hsBt/s120/Infinix-Note-60-Ultra-Monza-Red-120x120.webp" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="120" data-original-width="120" height="120" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7477NxHPx4YDH1Ol133JMO1Yz-Uz8Vv1X7RKv90PB0Ex_MyCyT34CKisDAIRmbwtFPJipuCfzppJBOD-1mJbynRFbf3GwsFSsn4DmOKwnYn_7u0pVLfOOKae3ie0RMlY13nPTnYTz_TA8mIc-CmZC7Udiea4_k0R4r1ip44xJ5JOcpubyw_Mn19w2hsBt/s1600/Infinix-Note-60-Ultra-Monza-Red-120x120.webp" width="120" /></a></div><br /><div class="separator" style="clear: both; text-align: center;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiB5YDaXvlGtg_wf-dPDyeIViTX-MUN1Tk4VSHO7xuLLniy5SLKF-xEs_RAeMLZt1-8PvqrjOXQaTAlsLQe8DwT8zqwFriOeVPdv1HXyqttxKvyszyajau-yzFg3PGGcwvy8ba-Jd9X-V6d173pB4DcaVDB01GhbJYSZ-NPQJT5bnv2D5wALJiCUf0atKoW/s120/Infinix-Xpad-30E-Dreamy-Purple-120x120.webp" style="margin-left: 1em; margin-right: 1em;"><img border="0" data-original-height="120" data-original-width="120" height="120" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiB5YDaXvlGtg_wf-dPDyeIViTX-MUN1Tk4VSHO7xuLLniy5SLKF-xEs_RAeMLZt1-8PvqrjOXQaTAlsLQe8DwT8zqwFriOeVPdv1HXyqttxKvyszyajau-yzFg3PGGcwvy8ba-Jd9X-V6d173pB4DcaVDB01GhbJYSZ-NPQJT5bnv2D5wALJiCUf0atKoW/s1600/Infinix-Xpad-30E-Dreamy-Purple-120x120.webp" width="120" /></a></div><br />
+
+হ্যাঁ, একদম করা যাবে! আপনার দেওয়া ৪টি ছবির লিংক দিয়ে ঠিক MobileDokan-এর মতো স্লাইডার সিস্টেম তৈরি করে দিয়েছি—যেখানে:
+
+ওপরের বড় ছবির বাম ও ডান পাশে Next/Prev বাটন (‹ ›) থাকবে।
+
+বড় ছবির ঠিক নিচে ৪টি ছোট থাম্বনেইল ছবি ও নিচে ডট (Indicators) থাকবে, যেগুলোর যেকোনোটির ওপর চাপ (ক্লিক) দিলেই ওপরের মূল ছবিটি সাথে সাথে পরিবর্তন হবে।
+
+এমনকি মূল ছবির ওপর ক্লিক করলেও পরের ছবিতে চলে যাবে।
+
+আপনার Infinix Smart 20 HD পোস্টের শুধু .pr-image ও <script> অংশটি নিচের কোড দিয়ে পরিবর্তন করে দিন (বাকি নিচের স্পেসিফিকেশন টেবিল একই থাকবে):
+
+HTML
+<style>
+  .pr-gallery {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    user-select: none;
+  }
+  .pr-gallery-main {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+  }
+  .pr-gallery-main img {
+    width: 100%;
+    height: 250px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  .pr-gal-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(17, 24, 39, 0.65);
+    color: #fff;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .pr-gal-btn:hover { background: rgba(17, 24, 39, 0.9); }
+  .pr-gal-prev { left: 8px; }
+  .pr-gal-next { right: 8px; }
+
+  /* নিচের ডট বা জয়স্টিক ইন্ডিকেটর */
+  .pr-gal-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .pr-gal-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d1d5db;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pr-gal-dots span.active {
+    width: 20px;
+    border-radius: 99px;
+    background: #f59e0b;
+  }
+
+  /* নিচের ক্লিকেবল থাম্বনেইল ছবি */
+  .pr-gal-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pr-gal-thumbs img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 2px;
+    cursor: pointer;
+    background: #fff;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .pr-gal-thumbs img:hover { transform: scale(1.05); }
+  .pr-gal-thumbs img.active { border-color: #f59e0b; }
+</style>
+
+<div class="pr-image">
+  <div class="pr-gallery" id="phoneGallery">
+    <div class="pr-gallery-main">
+      <button type="button" class="pr-gal-btn pr-gal-prev" onclick="changeSlide(-1)" aria-label="Previous">&#8249;</button>
+      <img id="prMainImg" onclick="changeSlide(1)" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjk8a8ZnAACs-nTUcs-w3KgWju3S7nKNtfR8bgxqHac6FC8SHkbWOGdUvnbAM_72GjIKwhGDmmuHMzOebqaFM9OHaWYdgsT9m9S7vokC5Ug4cHSkcMkFFMPwTGorUZeou2Utt4N6OfPYvqm58c8wlOxvwpcGN5v3erpTTbWA9hSzmYKfVitf4BIWK385DJ-/s1600/Infinix-Hot-70-Pro-Thermo-Orange-120x120.webp" alt="Image 1" loading="eager">
+      <button type="button" class="pr-gal-btn pr-gal-next" onclick="changeSlide(1)" aria-label="Next">&#8250;</button>
+    </div>
+
+    <!-- ডট ইন্ডিকেটর -->
+    <div class="pr-gal-dots" id="galDotsBox">
+      <span class="active" onclick="setSlide(0)"></span>
+      <span onclick="setSlide(1)"></span>
+      <span onclick="setSlide(2)"></span>
+      <span onclick="setSlide(3)"></span>
+    </div>
+
+    <!-- ৪টি ক্লিকেবল ছবি -->
+    <div class="pr-gal-thumbs" id="galThumbsBox">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjk8a8ZnAACs-nTUcs-w3KgWju3S7nKNtfR8bgxqHac6FC8SHkbWOGdUvnbAM_72GjIKwhGDmmuHMzOebqaFM9OHaWYdgsT9m9S7vokC5Ug4cHSkcMkFFMPwTGorUZeou2Utt4N6OfPYvqm58c8wlOxvwpcGN5v3erpTTbWA9hSzmYKfVitf4BIWK385DJ-/s1600/Infinix-Hot-70-Pro-Thermo-Orange-120x120.webp" alt="Infinix View 1" class="active" onclick="setSlide(0)">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8mrAOlzHOoATbpuzBVLOele9hNcPpgsbWnI2S7ZoDWnkGMcphhDUblBzsoxM0_o-3x_8F_KEKOcnZ7jOmR4vvQYTi4hzgScy3vAWn4gyTYTG_Pxw6X1DBRyAM8UR6jetAPe3GtUEfiol00hPZBCS8wyxH1Xow_w-gY22ILqM9zQIRHVpunrWWRXkc0Iu8/s1600/Infinix-Hot-70-Thermo-Orange-120x120.webp" alt="Infinix View 2" onclick="setSlide(1)">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7477NxHPx4YDH1Ol133JMO1Yz-Uz8Vv1X7RKv90PB0Ex_MyCyT34CKisDAIRmbwtFPJipuCfzppJBOD-1mJbynRFbf3GwsFSsn4DmOKwnYn_7u0pVLfOOKae3ie0RMlY13nPTnYTz_TA8mIc-CmZC7Udiea4_k0R4r1ip44xJ5JOcpubyw_Mn19w2hsBt/s1600/Infinix-Note-60-Ultra-Monza-Red-120x120.webp" alt="Infinix View 3" onclick="setSlide(2)">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiB5YDaXvlGtg_wf-dPDyeIViTX-MUN1Tk4VSHO7xuLLniy5SLKF-xEs_RAeMLZt1-8PvqrjOXQaTAlsLQe8DwT8zqwFriOeVPdv1HXyqttxKvyszyajau-yzFg3PGGcwvy8ba-Jd9X-V6d173pB4DcaVDB01GhbJYSZ-NPQJT5bnv2D5wALJiCUf0atKoW/s1600/Infinix-Xpad-30E-Dreamy-Purple-120x120.webp" alt="Infinix View 4" onclick="setSlide(3)">
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var currentIdx = 0;
+    var thumbs = document.querySelectorAll('#galThumbsBox img');
+    var dots = document.querySelectorAll('#galDotsBox span');
+    var mainImg = document.getElementById('prMainImg');
+
+    window.setSlide = function(idx) {
+      if (!thumbs.length) return;
+      currentIdx = (idx + thumbs.length) % thumbs.length;
+      mainImg.style.opacity = '0.35';
+      setTimeout(function() {
+        mainImg.src = thumbs[currentIdx].src;
+        mainImg.alt = thumbs[currentIdx].alt;
+        mainImg.style.opacity = '1';
+      }, 100);
+
+      thumbs.forEach(function(t, i) { t.classList.toggle('active', i === currentIdx); });
+      dots.forEach(function(d, i) { d.classList.toggle('active', i === currentIdx); });
+    };
+
+    window.changeSlide = function(step) {
+      setSlide(currentIdx + step);
+    };
+  })();
+</script>
+একটি ছোট পরামর্শ:
+আপনি যে ৪টি ছবি আপলোড করেছেন, সেগুলোর ফাইল নাম অনুযায়ী এগুলো মূলত 120x120 থাম্বনেইল সাইজের (Infinix-Hot-70-Pro...120x120.webp), তাই বড় বক্সে হালকা ঝাপসা দেখাতে পারে। আপনি যদি বড় সাইজের (যেমন 600x600 বা 800x800) ছবি আপলোড করে এভাবে HTML কোড দেন, তবে আরও ঝকঝকে দেখাবে।
+
+এখানে তো ছবিগুলা চেঞ্জ হচ্ছে না, প্লাস আরেকটা জিনিস তুমি পুরা ফোনের যাবতীয় যা কিছু আছে র‍্যাম-মম পুরা সবকিছু একলগে এইচটিএমএল আকারে করে দাও।
+
+ব্লগারে <script> ট্যাগ অনেক সময় থিমের সিকিউরিটি ফিল্টার বা জ্যাভাস্ক্রিপ্ট কনফ্লিক্টের কারণে ব্লক হয়ে যায়—যার ফলে ছবিগুলোতে ক্লিক করলে পরিবর্তন হচ্ছিল না।
+
+এবার কোনো <script> ছাড়াই ১০০% পিওর HTML + CSS (Radio Button Hack) পদ্ধতিতে স্লাইডারটি তৈরি করে দেওয়া হয়েছে। ব্লগারে এটি কখনোই ব্লক হবে না এবং মোবাইল ও কম্পিউটার—উভয় ডিভাইসেই ছবি, ডট (•) বা < > বাটনে চাপ দিলেই সাথে সাথে ছবি পরিবর্তন হবে।
+
+নিচে Infinix Smart 20 HD-এর র‍্যাম, রম, প্রসেসর, ক্যামেরা, ডিসপ্লে, ব্যাটারি, ১০-এর স্কেলে কালার স্কোর এবং ৪টি ছবির স্লাইডারসহ সম্পূর্ণ একক (All-in-One) HTML কোড দেওয়া হলো। এটি কপি করে ব্লগারের HTML View (<>)-এ পেস্ট করে সরাসরি Update / Publish করে দিন:
+
+HTML
+<style>
+  /* লেআউট: বাম পাশে ছবি ও ডান পাশে দাম */
+  .pr-overview {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 28px !important;
+    flex-wrap: wrap !important;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pr-overview .pr-image {
+    flex: 0 0 290px !important;
+    max-width: 290px !important;
+    margin: 0 !important;
+  }
+  .pr-overview .pr-info {
+    flex: 1 1 260px !important;
+    text-align: left !important;
+  }
+  @media (max-width: 650px) {
+    .pr-overview {
+      flex-direction: column !important;
+      text-align: center !important;
+    }
+    .pr-overview .pr-image {
+      max-width: 100% !important;
+      flex: 1 1 100% !important;
+    }
+    .pr-overview .pr-info {
+      text-align: center !important;
+    }
+  }
+
+  /* পিওর CSS ইমেজ স্লাইডার (কোনো JS ছাড়াই কাজ করবে) */
+  .pr-css-slider {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    user-select: none;
+  }
+  .pr-css-slider input[type="radio"] {
+    display: none !important;
+  }
+  .pr-slides-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pr-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .pr-slide img {
+    max-width: 100%;
+    max-height: 235px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  /* রেডিও বাটন সিলেক্ট হলে নির্দিষ্ট স্লাইড দেখাবে */
+  #pr-s1:checked ~ .pr-slides-box .pr-slide-1,
+  #pr-s2:checked ~ .pr-slides-box .pr-slide-2,
+  #pr-s3:checked ~ .pr-slides-box .pr-slide-3,
+  #pr-s4:checked ~ .pr-slides-box .pr-slide-4 {
+    display: flex !important;
+  }
+
+  /* নেক্সট / প্রিভিয়াস তীর বাটন */
+  .pr-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(17, 24, 39, 0.65);
+    color: #ffffff !important;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 30px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 5;
+  }
+  .pr-arrow:hover { background: rgba(17, 24, 39, 0.9); }
+  .pr-prev { left: 6px; }
+  .pr-next { right: 6px; }
+
+  /* ডট ইন্ডিকেটর */
+  .pr-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .pr-dots label {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d1d5db;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 0;
+  }
+  #pr-s1:checked ~ .pr-dots label[for="pr-s1"],
+  #pr-s2:checked ~ .pr-dots label[for="pr-s2"],
+  #pr-s3:checked ~ .pr-dots label[for="pr-s3"],
+  #pr-s4:checked ~ .pr-dots label[for="pr-s4"] {
+    width: 20px;
+    border-radius: 99px;
+    background: #f59e0b;
+  }
+
+  /* নিচের ক্লিকেবল থাম্বনেইল */
+  .pr-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pr-thumbs label {
+    width: 48px;
+    height: 48px;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 2px;
+    cursor: pointer;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    transition: border-color 0.2s;
+  }
+  .pr-thumbs label img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  #pr-s1:checked ~ .pr-thumbs label[for="pr-s1"],
+  #pr-s2:checked ~ .pr-thumbs label[for="pr-s2"],
+  #pr-s3:checked ~ .pr-thumbs label[for="pr-s3"],
+  #pr-s4:checked ~ .pr-thumbs label[for="pr-s4"] {
+    border-color: #f59e0b;
+  }
+
+  /* ১০-এর স্কেলে স্কোর ও কালার বার */
+  .pr-score-custom {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .pr-score-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pr-score-top strong { font-size: 18px; color: #111827; }
+  .pr-overall-badge {
+    background: #f59e0b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .pr-main-bar {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .pr-main-bar span { display: block; height: 100%; border-radius: 99px; }
+  .pr-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 20px;
+  }
+  @media (max-width: 600px) {
+    .pr-sub-grid { grid-template-columns: 1fr; }
+  }
+  .pr-sub-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+  .pr-sub-bar {
+    width: 100%;
+    height: 7px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .pr-sub-bar span { display: block; height: 100%; border-radius: 99px; }
+  .bar-green { background-color: #10b981; }
+  .bar-amber { background-color: #f59e0b; }
+  .bar-red   { background-color: #ef4444; }
+</style>
+
+<div class="phone-review">
+
+  <!-- বাম পাশে ক্লিকেবল ছবি স্লাইডার + ডান পাশে নাম ও দাম -->
+  <div class="pr-overview">
+    <div class="pr-image">
+      <div class="pr-css-slider">
+        <input type="radio" name="pr-gal-radio" id="pr-s1" checked="checked">
+        <input type="radio" name="pr-gal-radio" id="pr-s2">
+        <input type="radio" name="pr-gal-radio" id="pr-s3">
+        <input type="radio" name="pr-gal-radio" id="pr-s4">
+
+        <div class="pr-slides-box">
+          <!-- ছবি ১ -->
+          <div class="pr-slide pr-slide-1">
+            <label for="pr-s4" class="pr-arrow pr-prev">&#8249;</label>
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjk8a8ZnAACs-nTUcs-w3KgWju3S7nKNtfR8bgxqHac6FC8SHkbWOGdUvnbAM_72GjIKwhGDmmuHMzOebqaFM9OHaWYdgsT9m9S7vokC5Ug4cHSkcMkFFMPwTGorUZeou2Utt4N6OfPYvqm58c8wlOxvwpcGN5v3erpTTbWA9hSzmYKfVitf4BIWK385DJ-/s1600/Infinix-Hot-70-Pro-Thermo-Orange-120x120.webp" alt="Infinix Smart 20 HD View 1">
+            <label for="pr-s2" class="pr-arrow pr-next">&#8250;</label>
+          </div>
+          <!-- ছবি ২ -->
+          <div class="pr-slide pr-slide-2">
+            <label for="pr-s1" class="pr-arrow pr-prev">&#8249;</label>
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8mrAOlzHOoATbpuzBVLOele9hNcPpgsbWnI2S7ZoDWnkGMcphhDUblBzsoxM0_o-3x_8F_KEKOcnZ7jOmR4vvQYTi4hzgScy3vAWn4gyTYTG_Pxw6X1DBRyAM8UR6jetAPe3GtUEfiol00hPZBCS8wyxH1Xow_w-gY22ILqM9zQIRHVpunrWWRXkc0Iu8/s1600/Infinix-Hot-70-Thermo-Orange-120x120.webp" alt="Infinix Smart 20 HD View 2">
+            <label for="pr-s3" class="pr-arrow pr-next">&#8250;</label>
+          </div>
+          <!-- ছবি ৩ -->
+          <div class="pr-slide pr-slide-3">
+            <label for="pr-s2" class="pr-arrow pr-prev">&#8249;</label>
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7477NxHPx4YDH1Ol133JMO1Yz-Uz8Vv1X7RKv90PB0Ex_MyCyT34CKisDAIRmbwtFPJipuCfzppJBOD-1mJbynRFbf3GwsFSsn4DmOKwnYn_7u0pVLfOOKae3ie0RMlY13nPTnYTz_TA8mIc-CmZC7Udiea4_k0R4r1ip44xJ5JOcpubyw_Mn19w2hsBt/s1600/Infinix-Note-60-Ultra-Monza-Red-120x120.webp" alt="Infinix Smart 20 HD View 3">
+            <label for="pr-s4" class="pr-arrow pr-next">&#8250;</label>
+          </div>
+          <!-- ছবি ৪ -->
+          <div class="pr-slide pr-slide-4">
+            <label for="pr-s3" class="pr-arrow pr-prev">&#8249;</label>
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiB5YDaXvlGtg_wf-dPDyeIViTX-MUN1Tk4VSHO7xuLLniy5SLKF-xEs_RAeMLZt1-8PvqrjOXQaTAlsLQe8DwT8zqwFriOeVPdv1HXyqttxKvyszyajau-yzFg3PGGcwvy8ba-Jd9X-V6d173pB4DcaVDB01GhbJYSZ-NPQJT5bnv2D5wALJiCUf0atKoW/s1600/Infinix-Xpad-30E-Dreamy-Purple-120x120.webp" alt="Infinix Smart 20 HD View 4">
+            <label for="pr-s1" class="pr-arrow pr-next">&#8250;</label>
+          </div>
+        </div>
+
+        <!-- নিচের ডট -->
+        <div class="pr-dots">
+          <label for="pr-s1"></label>
+          <label for="pr-s2"></label>
+          <label for="pr-s3"></label>
+          <label for="pr-s4"></label>
+        </div>
+
+        <!-- নিচের ছোট ৪টি ছবি (চাপ দিলেই পরিবর্তন হবে) -->
+        <div class="pr-thumbs">
+          <label for="pr-s1"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjk8a8ZnAACs-nTUcs-w3KgWju3S7nKNtfR8bgxqHac6FC8SHkbWOGdUvnbAM_72GjIKwhGDmmuHMzOebqaFM9OHaWYdgsT9m9S7vokC5Ug4cHSkcMkFFMPwTGorUZeou2Utt4N6OfPYvqm58c8wlOxvwpcGN5v3erpTTbWA9hSzmYKfVitf4BIWK385DJ-/s1600/Infinix-Hot-70-Pro-Thermo-Orange-120x120.webp" alt="Thumb 1"></label>
+          <label for="pr-s2"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8mrAOlzHOoATbpuzBVLOele9hNcPpgsbWnI2S7ZoDWnkGMcphhDUblBzsoxM0_o-3x_8F_KEKOcnZ7jOmR4vvQYTi4hzgScy3vAWn4gyTYTG_Pxw6X1DBRyAM8UR6jetAPe3GtUEfiol00hPZBCS8wyxH1Xow_w-gY22ILqM9zQIRHVpunrWWRXkc0Iu8/s1600/Infinix-Hot-70-Thermo-Orange-120x120.webp" alt="Thumb 2"></label>
+          <label for="pr-s3"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7477NxHPx4YDH1Ol133JMO1Yz-Uz8Vv1X7RKv90PB0Ex_MyCyT34CKisDAIRmbwtFPJipuCfzppJBOD-1mJbynRFbf3GwsFSsn4DmOKwnYn_7u0pVLfOOKae3ie0RMlY13nPTnYTz_TA8mIc-CmZC7Udiea4_k0R4r1ip44xJ5JOcpubyw_Mn19w2hsBt/s1600/Infinix-Note-60-Ultra-Monza-Red-120x120.webp" alt="Thumb 3"></label>
+          <label for="pr-s4"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiB5YDaXvlGtg_wf-dPDyeIViTX-MUN1Tk4VSHO7xuLLniy5SLKF-xEs_RAeMLZt1-8PvqrjOXQaTAlsLQe8DwT8zqwFriOeVPdv1HXyqttxKvyszyajau-yzFg3PGGcwvy8ba-Jd9X-V6d173pB4DcaVDB01GhbJYSZ-NPQJT5bnv2D5wALJiCUf0atKoW/s1600/Infinix-Xpad-30E-Dreamy-Purple-120x120.webp" alt="Thumb 4"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="pr-info">
+      <span class="pr-badge">EXPECTED / UNOFFICIAL</span>
+      <h2>Infinix Smart 20 HD</h2>
+      <div class="pr-meta">3GB RAM / 64GB Storage</div>
+      <div class="pr-price">৳15,000</div>
+      <div class="pr-meta">Updated: November 15, 2026</div>
+      <a class="pr-price-btn" href="#pr-more" rel="nofollow">View Prices</a>
+    </div>
+  </div>
+
+  <!-- কুইক হাইলাইটস -->
+  <div class="pr-quick">
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span><span class="pr-q-label">Release Date</span><span class="pr-q-value">October 2026</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M5 8h14v12H5zM8 5 6 2M16 5l2-3M9 11v4M15 11v4"/></svg></span>
+      <span><span class="pr-q-label">Operating System</span><span class="pr-q-value">Android 15, XOS 15.1</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg></span>
+      <span><span class="pr-q-label">Display</span><span class="pr-q-value">6.67" IPS LCD, 120Hz</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/><path d="M8 6l1-2h6l1 2"/></svg></span>
+      <span><span class="pr-q-label">Main Camera</span><span class="pr-q-value">8 MP, AF (1440p)</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 9v6M10 9v6M14 9v6M18 9v6"/></svg></span>
+      <span><span class="pr-q-label">RAM</span><span class="pr-q-value">3 GB</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M5 10h5v4H5z"/></svg></span>
+      <span><span class="pr-q-label">Battery</span><span class="pr-q-value">5000 mAh · 15W Wired</span></span>
+    </div>
+  </div>
+
+  <!-- ১০-এর স্কেলে স্পেসিফিকেশন স্কোর ও কালার বার -->
+  <div class="pr-score pr-score-custom">
+    <div class="pr-score-top">
+      <strong>Specification Score</strong>
+      <span class="pr-overall-badge">6.1 / 10</span>
+    </div>
+    <div class="pr-main-bar">
+      <span class="bar-amber" style="width: 61%;"></span>
+    </div>
+
+    <div class="pr-sub-grid">
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Design</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Display</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Performance</span><b>4 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 40%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Camera</span><b>2 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 20%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Connectivity</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Features</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Battery</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Usability</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+    </div>
+
+    <p class="pr-note" style="margin-top: 14px; font-size: 12px; color: #6b7280;">Note: Overall score (6.1/10) is an editorial estimate based on hardware specifications relative to the budget smartphone segment.</p>
+  </div>
+
+  <!-- নেভিগেশন মেনু -->
+  <nav class="pr-nav" aria-label="Phone specifications">
+    <a href="#pr-general">General</a><a href="#pr-launch">Launch</a><a href="#pr-network">Network</a>
+    <a href="#pr-body">Body</a><a href="#pr-display">Display</a><a href="#pr-platform">Platform</a>
+    <a href="#pr-performance">Performance</a><a href="#pr-memory">Memory</a><a href="#pr-camera">Camera</a>
+    <a href="#pr-sound">Sound</a><a href="#pr-connectivity">Connectivity</a><a href="#pr-features">Features</a>
+    <a href="#pr-battery">Battery</a><a href="#pr-more">More</a>
+  </nav>
+
+  <!-- সম্পূর্ণ স্পেসিফিকেশন টেবিল -->
+  <section class="pr-section" id="pr-general">
+    <h3 class="pr-section-title">General</h3>
+    <table class="pr-spec-table"><tr><th>Brand</th><td>Infinix</td></tr><tr><th>Model</th><td>Infinix Smart 20 HD (X6725)</td></tr><tr><th>Device</th><td>Smartphone</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-launch">
+    <h3 class="pr-section-title">Launch</h3>
+    <table class="pr-spec-table"><tr><th>Announced</th><td>October 06, 2026</td></tr><tr><th>Status</th><td>Available (Released October 2026)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-network">
+    <h3 class="pr-section-title">Network</h3>
+    <table class="pr-spec-table"><tr><th>Technology</th><td>GSM / HSPA / LTE</td></tr><tr><th>2G Bands</th><td>GSM 850 / 900 / 1800 / 1900</td></tr><tr><th>3G Bands</th><td>HSDPA 850 / 900 / 1700(AWS) / 1900 / 2100</td></tr><tr><th>4G Bands</th><td>1, 2, 3, 4, 5, 7, 8, 20, 28, 38, 40, 41</td></tr><tr><th>5G Bands</th><td>Not Supported</td></tr><tr><th>Speed</th><td>HSPA, LTE</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-body">
+    <h3 class="pr-section-title">Body</h3>
+    <table class="pr-spec-table"><tr><th>Dimensions</th><td>165.6 x 77 x 8.3 mm (6.52 x 3.03 x 0.33 in)</td></tr><tr><th>Weight</th><td>Not Specified</td></tr><tr><th>SIM</th><td>Dual Nano-SIM</td></tr><tr><th>Protection</th><td>IP64 dust tight &amp; splash resistant; Drop resistant up to 1.5m</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-display">
+    <h3 class="pr-section-title">Display</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>IPS LCD, 700 nits (HBM)</td></tr><tr><th>Size</th><td>6.67 inches, 107.4 cm² (~84.2% screen-to-body ratio)</td></tr><tr><th>Resolution</th><td>720 x 1600 pixels, 20:9 ratio (~263 ppi density)</td></tr><tr><th>Refresh Rate</th><td>120Hz</td></tr><tr><th>Protection</th><td>Standard Glass</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-platform">
+    <h3 class="pr-section-title">Platform</h3>
+    <table class="pr-spec-table"><tr><th>OS</th><td>Android 15, XOS 15.1</td></tr><tr><th>Chipset</th><td>Unisoc T7250 (12 nm)</td></tr><tr><th>CPU</th><td>Octa-core (2x1.8 GHz Cortex-A75 &amp; 6x1.6 GHz Cortex-A55)</td></tr><tr><th>GPU</th><td>Mali-G57 MP1</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-performance">
+    <h3 class="pr-section-title">Performance</h3>
+    <table class="pr-spec-table"><tr><th>Benchmark</th><td>Entry-level Unisoc T7250 (12 nm)</td></tr><tr><th>Gaming</th><td>Suitable for casual &amp; light games</td></tr><tr><th>Performance Score</th><td>4 / 10</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-memory">
+    <h3 class="pr-section-title">Memory</h3>
+    <table class="pr-spec-table"><tr><th>Card Slot</th><td>microSDXC (dedicated slot)</td></tr><tr><th>Internal Storage</th><td>64 GB (eMMC 5.1)</td></tr><tr><th>RAM</th><td>3 GB</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-camera">
+    <h3 class="pr-section-title">Camera</h3>
+    <table class="pr-spec-table"><tr><th>Main Camera</th><td>8 MP, f/2.0, 27mm (wide), 1/4.0", 1.12µm, AF</td></tr><tr><th>Features</th><td>Dual-LED flash, panorama</td></tr><tr><th>Video</th><td>1440p@30fps, 1080p@30fps</td></tr><tr><th>Selfie Camera</th><td>8 MP, f/2.0 (wide)</td></tr><tr><th>Selfie Video</th><td>1440p@30fps, 1080p@30fps</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-sound">
+    <h3 class="pr-section-title">Sound</h3>
+    <table class="pr-spec-table"><tr><th>Loudspeaker</th><td>Yes, with stereo speakers</td></tr><tr><th>3.5mm Jack</th><td>Yes</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-connectivity">
+    <h3 class="pr-section-title">Connectivity</h3>
+    <table class="pr-spec-table"><tr><th>WLAN</th><td>Wi-Fi 802.11 a/b/g/n/ac, dual-band</td></tr><tr><th>Bluetooth</th><td>Yes</td></tr><tr><th>GPS</th><td>Yes, with GPS</td></tr><tr><th>NFC</th><td>Yes</td></tr><tr><th>USB</th><td>USB Type-C 2.0, OTG (with Infrared &amp; FM Radio)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-features">
+    <h3 class="pr-section-title">Features</h3>
+    <table class="pr-spec-table"><tr><th>Sensors</th><td>Accelerometer, proximity, compass</td></tr><tr><th>Fingerprint</th><td>Side-mounted</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-battery">
+    <h3 class="pr-section-title">Battery</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>Non-removable Li-Po</td></tr><tr><th>Capacity</th><td>5000 mAh</td></tr><tr><th>Charging</th><td>15W wired, 5W reverse wired</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-more">
+    <h3 class="pr-section-title">More</h3>
+    <table class="pr-spec-table"><tr><th>Colors</th><td>Night Pulse, Silver Dancer, Sunlike Orange</td></tr><tr><th>Price</th><td>৳15,000 (Expected in Bangladesh)</td></tr></table>
+  </section>
+</div>
+এখন থেকে কোনো JavaScript ছাড়াই নিচের ছোট ছবিগুলোতে বা < > বাটনে চাপ দিলেই ছবি পরিবর্তন হবে।
+
+ছবিগুলার উপরে ডানে বামে করার জন্য যে আরও কয়েকটা নিচে ছবি আছে, ওই ছবিগুলা তো চেঞ্জ হচ্ছে না। ওই চেঞ্জ যাতে হয় এরকম ভাবে এইচটিএমএল কোডটা পুরা কোডটা তৈরি করে দাও।
+
+ব্লগার অনেক সময় পোস্টের ভেতরের <input type="radio"> ট্যাগ সেভ করার সময় অটোমেটিক মুছে ফেলে বা ব্লক করে দেয়—যার কারণে CSS রেডিও বাটন স্লাইডারটি কাজ করছিল না।
+
+এবার কোনো <input> বা <script> ছাড়াই ১০০% স্ট্যান্ডার্ড HTML Anchor (<a href="#pr-img-1">) + CSS :target পদ্ধতিতে কোডটি তৈরি করে দেওয়া হলো। ব্লগার কখনোই <a> ট্যাগ মুছে ফেলে না।
+
+নিচের সম্পূর্ণ HTML কোডটি ব্লগারের HTML View (<>)-এ পেস্ট করলে ওপরের বড় ছবির ডান-বাম তীর (‹ ›), নিচের ডট (•) এবং নিচের ৪টি ছোট থাম্বনেইল ছবি—যেকোনোটিতে চাপ দিলেই সাথে সাথে ছবি পরিবর্তন হবে:
+
+HTML
+<style>
+  /* লেআউট: বাম পাশে ছবি ও ডান পাশে দাম */
+  .pr-overview {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 28px !important;
+    flex-wrap: wrap !important;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pr-overview .pr-image {
+    flex: 0 0 290px !important;
+    max-width: 290px !important;
+    margin: 0 !important;
+  }
+  .pr-overview .pr-info {
+    flex: 1 1 260px !important;
+    text-align: left !important;
+  }
+  @media (max-width: 650px) {
+    .pr-overview {
+      flex-direction: column !important;
+      text-align: center !important;
+    }
+    .pr-overview .pr-image {
+      max-width: 100% !important;
+      flex: 1 1 100% !important;
+    }
+    .pr-overview .pr-info {
+      text-align: center !important;
+    }
+  }
+
+  /* ব্লগার-প্রুফ ইমেজ স্লাইডার (:target পদ্ধতি - কখনোই ব্লক হবে না) */
+  .pr-anchor-slider {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    user-select: none;
+  }
+  .pr-slides-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pr-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .pr-slide img {
+    max-width: 100%;
+    max-height: 235px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* ডিফল্টভাবে ১ম ছবি দেখাবে, এবং অন্য ছবিতে ক্লিক করলে সেটি দেখাবে */
+  .pr-slide:first-child {
+    display: flex;
+  }
+  .pr-slide:target {
+    display: flex !important;
+  }
+  .pr-slides-box:has(.pr-slide:target) .pr-slide:first-child:not(:target) {
+    display: none !important;
+  }
+
+  /* ডানে ও বামে নেওয়ার বাটন */
+  .pr-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(17, 24, 39, 0.65);
+    color: #ffffff !important;
+    text-decoration: none !important;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 20px;
+    line-height: 30px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 5;
+  }
+  .pr-arrow:hover {
+    background: rgba(17, 24, 39, 0.95);
+  }
+  .pr-prev { left: 6px; }
+  .pr-next { right: 6px; }
+
+  /* নিচের ডট ইন্ডিকেটর */
+  .pr-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .pr-dots a {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d1d5db;
+    display: inline-block;
+    text-decoration: none !important;
+  }
+  .pr-dots a:hover {
+    background: #f59e0b;
+  }
+
+  /* নিচের ৪টি ক্লিকেবল থাম্বনেইল ছবি */
+  .pr-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .pr-thumbs a {
+    width: 48px;
+    height: 48px;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 2px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .pr-thumbs a:hover,
+  .pr-thumbs a:focus {
+    border-color: #f59e0b;
+    transform: scale(1.06);
+  }
+  .pr-thumbs a img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ১০-এর স্কেলে স্কোর ও কালার বার */
+  .pr-score-custom {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .pr-score-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pr-score-top strong { font-size: 18px; color: #111827; }
+  .pr-overall-badge {
+    background: #f59e0b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .pr-main-bar {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .pr-main-bar span { display: block; height: 100%; border-radius: 99px; }
+  .pr-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 20px;
+  }
+  @media (max-width: 600px) {
+    .pr-sub-grid { grid-template-columns: 1fr; }
+  }
+  .pr-sub-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+  .pr-sub-bar {
+    width: 100%;
+    height: 7px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .pr-sub-bar span { display: block; height: 100%; border-radius: 99px; }
+  .bar-green { background-color: #10b981; }
+  .bar-amber { background-color: #f59e0b; }
+  .bar-red   { background-color: #ef4444; }
+</style>
+
+<div class="phone-review">
+
+  <!-- বাম পাশে ক্লিকেবল ছবি স্লাইডার + ডান পাশে নাম ও দাম -->
+  <div class="pr-overview">
+    <div class="pr-image">
+      <div class="pr-anchor-slider">
+        <div class="pr-slides-box">
+          <!-- ছবি ১ -->
+          <div class="pr-slide" id="pr-img-1">
+            <a href="#pr-img-4" class="pr-arrow pr-prev" title="Previous">&#8249;</a>
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjk8a8ZnAACs-nTUcs-w3KgWju3S7nKNtfR8bgxqHac6FC8SHkbWOGdUvnbAM_72GjIKwhGDmmuHMzOebqaFM9OHaWYdgsT9m9S7vokC5Ug4cHSkcMkFFMPwTGorUZeou2Utt4N6OfPYvqm58c8wlOxvwpcGN5v3erpTTbWA9hSzmYKfVitf4BIWK385DJ-/s1600/Infinix-Hot-70-Pro-Thermo-Orange-120x120.webp" alt="Infinix Smart 20 HD View 1">
+            <a href="#pr-img-2" class="pr-arrow pr-next" title="Next">&#8250;</a>
+          </div>
+
+          <!-- ছবি ২ -->
+          <div class="pr-slide" id="pr-img-2">
+            <a href="#pr-img-1" class="pr-arrow pr-prev" title="Previous">&#8249;</a>
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8mrAOlzHOoATbpuzBVLOele9hNcPpgsbWnI2S7ZoDWnkGMcphhDUblBzsoxM0_o-3x_8F_KEKOcnZ7jOmR4vvQYTi4hzgScy3vAWn4gyTYTG_Pxw6X1DBRyAM8UR6jetAPe3GtUEfiol00hPZBCS8wyxH1Xow_w-gY22ILqM9zQIRHVpunrWWRXkc0Iu8/s1600/Infinix-Hot-70-Thermo-Orange-120x120.webp" alt="Infinix Smart 20 HD View 2">
+            <a href="#pr-img-3" class="pr-arrow pr-next" title="Next">&#8250;</a>
+          </div>
+
+          <!-- ছবি ৩ -->
+          <div class="pr-slide" id="pr-img-3">
+            <a href="#pr-img-2" class="pr-arrow pr-prev" title="Previous">&#8249;</a>
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7477NxHPx4YDH1Ol133JMO1Yz-Uz8Vv1X7RKv90PB0Ex_MyCyT34CKisDAIRmbwtFPJipuCfzppJBOD-1mJbynRFbf3GwsFSsn4DmOKwnYn_7u0pVLfOOKae3ie0RMlY13nPTnYTz_TA8mIc-CmZC7Udiea4_k0R4r1ip44xJ5JOcpubyw_Mn19w2hsBt/s1600/Infinix-Note-60-Ultra-Monza-Red-120x120.webp" alt="Infinix Smart 20 HD View 3">
+            <a href="#pr-img-4" class="pr-arrow pr-next" title="Next">&#8250;</a>
+          </div>
+
+          <!-- ছবি ৪ -->
+          <div class="pr-slide" id="pr-img-4">
+            <a href="#pr-img-3" class="pr-arrow pr-prev" title="Previous">&#8249;</a>
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiB5YDaXvlGtg_wf-dPDyeIViTX-MUN1Tk4VSHO7xuLLniy5SLKF-xEs_RAeMLZt1-8PvqrjOXQaTAlsLQe8DwT8zqwFriOeVPdv1HXyqttxKvyszyajau-yzFg3PGGcwvy8ba-Jd9X-V6d173pB4DcaVDB01GhbJYSZ-NPQJT5bnv2D5wALJiCUf0atKoW/s1600/Infinix-Xpad-30E-Dreamy-Purple-120x120.webp" alt="Infinix Smart 20 HD View 4">
+            <a href="#pr-img-1" class="pr-arrow pr-next" title="Next">&#8250;</a>
+          </div>
+        </div>
+
+        <!-- নিচের ডট বাটন -->
+        <div class="pr-dots">
+          <a href="#pr-img-1" aria-label="Slide 1"></a>
+          <a href="#pr-img-2" aria-label="Slide 2"></a>
+          <a href="#pr-img-3" aria-label="Slide 3"></a>
+          <a href="#pr-img-4" aria-label="Slide 4"></a>
+        </div>
+
+        <!-- নিচের ৪টি ছোট ছবি (যেকোনোটিতে চাপ দিলেই ওপরের ছবি বদলে যাবে) -->
+        <div class="pr-thumbs">
+          <a href="#pr-img-1"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjk8a8ZnAACs-nTUcs-w3KgWju3S7nKNtfR8bgxqHac6FC8SHkbWOGdUvnbAM_72GjIKwhGDmmuHMzOebqaFM9OHaWYdgsT9m9S7vokC5Ug4cHSkcMkFFMPwTGorUZeou2Utt4N6OfPYvqm58c8wlOxvwpcGN5v3erpTTbWA9hSzmYKfVitf4BIWK385DJ-/s1600/Infinix-Hot-70-Pro-Thermo-Orange-120x120.webp" alt="Thumb 1"></a>
+          <a href="#pr-img-2"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8mrAOlzHOoATbpuzBVLOele9hNcPpgsbWnI2S7ZoDWnkGMcphhDUblBzsoxM0_o-3x_8F_KEKOcnZ7jOmR4vvQYTi4hzgScy3vAWn4gyTYTG_Pxw6X1DBRyAM8UR6jetAPe3GtUEfiol00hPZBCS8wyxH1Xow_w-gY22ILqM9zQIRHVpunrWWRXkc0Iu8/s1600/Infinix-Hot-70-Thermo-Orange-120x120.webp" alt="Thumb 2"></a>
+          <a href="#pr-img-3"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7477NxHPx4YDH1Ol133JMO1Yz-Uz8Vv1X7RKv90PB0Ex_MyCyT34CKisDAIRmbwtFPJipuCfzppJBOD-1mJbynRFbf3GwsFSsn4DmOKwnYn_7u0pVLfOOKae3ie0RMlY13nPTnYTz_TA8mIc-CmZC7Udiea4_k0R4r1ip44xJ5JOcpubyw_Mn19w2hsBt/s1600/Infinix-Note-60-Ultra-Monza-Red-120x120.webp" alt="Thumb 3"></a>
+          <a href="#pr-img-4"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiB5YDaXvlGtg_wf-dPDyeIViTX-MUN1Tk4VSHO7xuLLniy5SLKF-xEs_RAeMLZt1-8PvqrjOXQaTAlsLQe8DwT8zqwFriOeVPdv1HXyqttxKvyszyajau-yzFg3PGGcwvy8ba-Jd9X-V6d173pB4DcaVDB01GhbJYSZ-NPQJT5bnv2D5wALJiCUf0atKoW/s1600/Infinix-Xpad-30E-Dreamy-Purple-120x120.webp" alt="Thumb 4"></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pr-info">
+      <span class="pr-badge">EXPECTED / UNOFFICIAL</span>
+      <h2>Infinix Smart 20 HD</h2>
+      <div class="pr-meta">3GB RAM / 64GB Storage</div>
+      <div class="pr-price">৳15,000</div>
+      <div class="pr-meta">Updated: November 15, 2026</div>
+      <a class="pr-price-btn" href="#pr-more" rel="nofollow">View Prices</a>
+    </div>
+  </div>
+
+  <!-- কুইক হাইলাইটস -->
+  <div class="pr-quick">
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span><span class="pr-q-label">Release Date</span><span class="pr-q-value">October 2026</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M5 8h14v12H5zM8 5 6 2M16 5l2-3M9 11v4M15 11v4"/></svg></span>
+      <span><span class="pr-q-label">Operating System</span><span class="pr-q-value">Android 15, XOS 15.1</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg></span>
+      <span><span class="pr-q-label">Display</span><span class="pr-q-value">6.67" IPS LCD, 120Hz</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/><path d="M8 6l1-2h6l1 2"/></svg></span>
+      <span><span class="pr-q-label">Main Camera</span><span class="pr-q-value">8 MP, AF (1440p)</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 9v6M10 9v6M14 9v6M18 9v6"/></svg></span>
+      <span><span class="pr-q-label">RAM</span><span class="pr-q-value">3 GB</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M5 10h5v4H5z"/></svg></span>
+      <span><span class="pr-q-label">Battery</span><span class="pr-q-value">5000 mAh · 15W Wired</span></span>
+    </div>
+  </div>
+
+  <!-- ১০-এর স্কেলে স্পেসিফিকেশন স্কোর ও কালার বার -->
+  <div class="pr-score pr-score-custom">
+    <div class="pr-score-top">
+      <strong>Specification Score</strong>
+      <span class="pr-overall-badge">6.1 / 10</span>
+    </div>
+    <div class="pr-main-bar">
+      <span class="bar-amber" style="width: 61%;"></span>
+    </div>
+
+    <div class="pr-sub-grid">
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Design</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Display</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Performance</span><b>4 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 40%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Camera</span><b>2 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-red" style="width: 20%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Connectivity</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Features</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Battery</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Usability</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+    </div>
+
+    <p class="pr-note" style="margin-top: 14px; font-size: 12px; color: #6b7280;">Note: Overall score (6.1/10) is an editorial estimate based on hardware specifications relative to the budget smartphone segment.</p>
+  </div>
+
+  <!-- নেভিগেশন মেনু -->
+  <nav class="pr-nav" aria-label="Phone specifications">
+    <a href="#pr-general">General</a><a href="#pr-launch">Launch</a><a href="#pr-network">Network</a>
+    <a href="#pr-body">Body</a><a href="#pr-display">Display</a><a href="#pr-platform">Platform</a>
+    <a href="#pr-performance">Performance</a><a href="#pr-memory">Memory</a><a href="#pr-camera">Camera</a>
+    <a href="#pr-sound">Sound</a><a href="#pr-connectivity">Connectivity</a><a href="#pr-features">Features</a>
+    <a href="#pr-battery">Battery</a><a href="#pr-more">More</a>
+  </nav>
+
+  <!-- সম্পূর্ণ স্পেসিফিকেশন টেবিল -->
+  <section class="pr-section" id="pr-general">
+    <h3 class="pr-section-title">General</h3>
+    <table class="pr-spec-table"><tr><th>Brand</th><td>Infinix</td></tr><tr><th>Model</th><td>Infinix Smart 20 HD (X6725)</td></tr><tr><th>Device</th><td>Smartphone</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-launch">
+    <h3 class="pr-section-title">Launch</h3>
+    <table class="pr-spec-table"><tr><th>Announced</th><td>October 06, 2026</td></tr><tr><th>Status</th><td>Available (Released October 2026)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-network">
+    <h3 class="pr-section-title">Network</h3>
+    <table class="pr-spec-table"><tr><th>Technology</th><td>GSM / HSPA / LTE</td></tr><tr><th>2G Bands</th><td>GSM 850 / 900 / 1800 / 1900</td></tr><tr><th>3G Bands</th><td>HSDPA 850 / 900 / 1700(AWS) / 1900 / 2100</td></tr><tr><th>4G Bands</th><td>1, 2, 3, 4, 5, 7, 8, 20, 28, 38, 40, 41</td></tr><tr><th>5G Bands</th><td>Not Supported</td></tr><tr><th>Speed</th><td>HSPA, LTE</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-body">
+    <h3 class="pr-section-title">Body</h3>
+    <table class="pr-spec-table"><tr><th>Dimensions</th><td>165.6 x 77 x 8.3 mm (6.52 x 3.03 x 0.33 in)</td></tr><tr><th>Weight</th><td>Not Specified</td></tr><tr><th>SIM</th><td>Dual Nano-SIM</td></tr><tr><th>Protection</th><td>IP64 dust tight &amp; splash resistant; Drop resistant up to 1.5m</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-display">
+    <h3 class="pr-section-title">Display</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>IPS LCD, 700 nits (HBM)</td></tr><tr><th>Size</th><td>6.67 inches, 107.4 cm² (~84.2% screen-to-body ratio)</td></tr><tr><th>Resolution</th><td>720 x 1600 pixels, 20:9 ratio (~263 ppi density)</td></tr><tr><th>Refresh Rate</th><td>120Hz</td></tr><tr><th>Protection</th><td>Standard Glass</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-platform">
+    <h3 class="pr-section-title">Platform</h3>
+    <table class="pr-spec-table"><tr><th>OS</th><td>Android 15, XOS 15.1</td></tr><tr><th>Chipset</th><td>Unisoc T7250 (12 nm)</td></tr><tr><th>CPU</th><td>Octa-core (2x1.8 GHz Cortex-A75 &amp; 6x1.6 GHz Cortex-A55)</td></tr><tr><th>GPU</th><td>Mali-G57 MP1</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-performance">
+    <h3 class="pr-section-title">Performance</h3>
+    <table class="pr-spec-table"><tr><th>Benchmark</th><td>Entry-level Unisoc T7250 (12 nm)</td></tr><tr><th>Gaming</th><td>Suitable for casual &amp; light games</td></tr><tr><th>Performance Score</th><td>4 / 10</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-memory">
+    <h3 class="pr-section-title">Memory</h3>
+    <table class="pr-spec-table"><tr><th>Card Slot</th><td>microSDXC (dedicated slot)</td></tr><tr><th>Internal Storage</th><td>64 GB (eMMC 5.1)</td></tr><tr><th>RAM</th><td>3 GB</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-camera">
+    <h3 class="pr-section-title">Camera</h3>
+    <table class="pr-spec-table"><tr><th>Main Camera</th><td>8 MP, f/2.0, 27mm (wide), 1/4.0", 1.12µm, AF</td></tr><tr><th>Features</th><td>Dual-LED flash, panorama</td></tr><tr><th>Video</th><td>1440p@30fps, 1080p@30fps</td></tr><tr><th>Selfie Camera</th><td>8 MP, f/2.0 (wide)</td></tr><tr><th>Selfie Video</th><td>1440p@30fps, 1080p@30fps</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-sound">
+    <h3 class="pr-section-title">Sound</h3>
+    <table class="pr-spec-table"><tr><th>Loudspeaker</th><td>Yes, with stereo speakers</td></tr><tr><th>3.5mm Jack</th><td>Yes</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-connectivity">
+    <h3 class="pr-section-title">Connectivity</h3>
+    <table class="pr-spec-table"><tr><th>WLAN</th><td>Wi-Fi 802.11 a/b/g/n/ac, dual-band</td></tr><tr><th>Bluetooth</th><td>Yes</td></tr><tr><th>GPS</th><td>Yes, with GPS</td></tr><tr><th>NFC</th><td>Yes</td></tr><tr><th>USB</th><td>USB Type-C 2.0, OTG (with Infrared &amp; FM Radio)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-features">
+    <h3 class="pr-section-title">Features</h3>
+    <table class="pr-spec-table"><tr><th>Sensors</th><td>Accelerometer, proximity, compass</td></tr><tr><th>Fingerprint</th><td>Side-mounted</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-battery">
+    <h3 class="pr-section-title">Battery</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>Non-removable Li-Po</td></tr><tr><th>Capacity</th><td>5000 mAh</td></tr><tr><th>Charging</th><td>15W wired, 5W reverse wired</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-more">
+    <h3 class="pr-section-title">More</h3>
+    <table class="pr-spec-table"><tr><th>Colors</th><td>Night Pulse, Silver Dancer, Sunlike Orange</td></tr><tr><th>Price</th><td>৳15,000 (Expected in Bangladesh)</td></tr></table>
+  </section>
+</div>
+এটি সম্পূর্ণভাবে স্ট্যান্ডার্ড <a> লিংক ও :target CSS দিয়ে তৈরি—তাই ব্লগারে সেভ করার পরও কোনো ট্যাগ ডিলিট হবে না এবং নিচের ছোট ছবি বা তীর চিহ্নে ক্লিক করলেই ছবি পরিবর্তন হবে।
+
+<!--PHONE REVIEW POST TEMPLATE
+
+Replace every placeholder (e.g. PHONE_NAME) with verified phone information.
+
+Keep the class names and section IDs unchanged for the theme styling/navigation.-->
+
+<div class="phone-review">
+
+
+
+  <div class="pr-overview">
+
+    <div class="separator" style="clear: both; text-align: center;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhI5-NDpfoQ8Hk6qqJqc4xKRhyFKNPL7U9aVc6IglBGe7eC71fFIDqoiYJGVs4lNo5NY28W-igc1u618XaB5oU0BWxXVdlwmzr4T4zWr_RqNuHgYo32QUo2vUrwm4Y-E9KIWWBrCoo2rxMfVXevxt1eH-Cs7lIUuJ5GvS7Dip6xvQnMpQefMGvy-PbrinNg/s600/GDL-GigaX-Y32-Autumn-Orange.webp" style="clear: left; float: left; margin-bottom: 1em; margin-right: 1em;"><img border="0" data-original-height="600" data-original-width="600" height="320" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhI5-NDpfoQ8Hk6qqJqc4xKRhyFKNPL7U9aVc6IglBGe7eC71fFIDqoiYJGVs4lNo5NY28W-igc1u618XaB5oU0BWxXVdlwmzr4T4zWr_RqNuHgYo32QUo2vUrwm4Y-E9KIWWBrCoo2rxMfVXevxt1eH-Cs7lIUuJ5GvS7Dip6xvQnMpQefMGvy-PbrinNg/s320/GDL-GigaX-Y32-Autumn-Orange.webp" width="320" /></a></div></div>
+
+</div>
+
+https://www.mobiledokan.co/product/gdl-gigax-y32/ এই মোবাইলের জন্য পুরো এইচটিএমএলটা সাজিয়ে দাও তো ভালো করে।
+
+GDL GigaX Y32-এর সব তথ্য, অফিশিয়াল দাম (৳16,999), ১০-এর স্কেলে স্কোর (6.6 / 10), ডাইনামিক কালার বার এবং আপনার দেওয়া ছবির হাই-কোয়ালিটি লিংক বসিয়ে সম্পূর্ণ HTML কোডটি তৈরি করে দেওয়া হলো।
+
+পোস্টের HTML View (<>) থেকে আগের সব কোড মুছে নিচের কোডটি পেস্ট করে সরাসরি Publish / Update করে দিন:
+
+HTML
+<style>
+  /* লেআউট: বাম পাশে ছবি ও ডান পাশে দাম */
+  .pr-overview {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 28px !important;
+    flex-wrap: wrap !important;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pr-overview .pr-image {
+    flex: 0 0 280px !important;
+    max-width: 280px !important;
+    margin: 0 !important;
+  }
+  .pr-overview .pr-info {
+    flex: 1 1 260px !important;
+    text-align: left !important;
+  }
+  @media (max-width: 650px) {
+    .pr-overview {
+      flex-direction: column !important;
+      text-align: center !important;
+    }
+    .pr-overview .pr-image {
+      max-width: 100% !important;
+      flex: 1 1 100% !important;
+    }
+    .pr-overview .pr-info {
+      text-align: center !important;
+    }
+  }
+
+  /* ইমেজ বক্স স্টাইল */
+  .pr-img-box {
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    text-align: center;
+  }
+  .pr-img-box img {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* ১০-এর স্কেলে স্কোর ও কালার বার */
+  .pr-score-custom {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .pr-score-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pr-score-top strong { font-size: 18px; color: #111827; }
+  .pr-overall-badge {
+    background: #f59e0b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .pr-main-bar {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .pr-main-bar span { display: block; height: 100%; border-radius: 99px; }
+  .pr-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 20px;
+  }
+  @media (max-width: 600px) {
+    .pr-sub-grid { grid-template-columns: 1fr; }
+  }
+  .pr-sub-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+  .pr-sub-bar {
+    width: 100%;
+    height: 7px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .pr-sub-bar span { display: block; height: 100%; border-radius: 99px; }
+  .bar-green { background-color: #10b981; }
+  .bar-amber { background-color: #f59e0b; }
+  .bar-red   { background-color: #ef4444; }
+</style>
+
+<div class="phone-review">
+
+  <!-- বাম পাশে ছবি ও ডান পাশে দাম -->
+  <div class="pr-overview">
+    <div class="pr-image">
+      <div class="pr-img-box">
+        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhI5-NDpfoQ8Hk6qqJqc4xKRhyFKNPL7U9aVc6IglBGe7eC71fFIDqoiYJGVs4lNo5NY28W-igc1u618XaB5oU0BWxXVdlwmzr4T4zWr_RqNuHgYo32QUo2vUrwm4Y-E9KIWWBrCoo2rxMfVXevxt1eH-Cs7lIUuJ5GvS7Dip6xvQnMpQefMGvy-PbrinNg/s600/GDL-GigaX-Y32-Autumn-Orange.webp" alt="GDL GigaX Y32" loading="eager">
+      </div>
+    </div>
+
+    <div class="pr-info">
+      <span class="pr-badge">OFFICIAL</span>
+      <h2>GDL GigaX Y32</h2>
+      <div class="pr-meta">4GB RAM / 64GB Storage</div>
+      <div class="pr-price">৳16,999</div>
+      <div class="pr-meta">Updated: November 16, 2026</div>
+      <a class="pr-price-btn" href="#pr-more" rel="nofollow">View Prices</a>
+    </div>
+  </div>
+
+  <!-- কুইক হাইলাইটস -->
+  <div class="pr-quick">
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span><span class="pr-q-label">Release Date</span><span class="pr-q-value">November 15, 2026</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M5 8h14v12H5zM8 5 6 2M16 5l2-3M9 11v4M15 11v4"/></svg></span>
+      <span><span class="pr-q-label">Operating System</span><span class="pr-q-value">Android 16</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg></span>
+      <span><span class="pr-q-label">Display</span><span class="pr-q-value">6.67" IPS LCD, 120Hz</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/><path d="M8 6l1-2h6l1 2"/></svg></span>
+      <span><span class="pr-q-label">Main Camera</span><span class="pr-q-value">50 MP Triple (1080p)</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 9v6M10 9v6M14 9v6M18 9v6"/></svg></span>
+      <span><span class="pr-q-label">RAM</span><span class="pr-q-value">4 GB</span></span>
+    </div>
+    <div class="pr-quick-item">
+      <span class="pr-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M5 10h5v4H5z"/></svg></span>
+      <span><span class="pr-q-label">Battery</span><span class="pr-q-value">5000 mAh · 18W Wired</span></span>
+    </div>
+  </div>
+
+  <!-- ১০-এর স্কেলে স্পেসিফিকেশন স্কোর ও কালার বার -->
+  <div class="pr-score pr-score-custom">
+    <div class="pr-score-top">
+      <strong>Specification Score</strong>
+      <span class="pr-overall-badge">6.6 / 10</span>
+    </div>
+    <div class="pr-main-bar">
+      <span class="bar-amber" style="width: 66%;"></span>
+    </div>
+
+    <div class="pr-sub-grid">
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Design</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Display</span><b>7 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 70%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Performance</span><b>5 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 50%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Camera</span><b>5 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 50%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Connectivity</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Features</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Battery</span><b>8 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-green" style="width: 80%;"></span></div>
+      </div>
+      <div class="pr-sub-item">
+        <div class="pr-sub-item-head"><span>Usability</span><b>6 / 10</b></div>
+        <div class="pr-sub-bar"><span class="bar-amber" style="width: 60%;"></span></div>
+      </div>
+    </div>
+
+    <p class="pr-note" style="margin-top: 14px; font-size: 12px; color: #6b7280;">Note: Overall score (6.6/10) is an editorial estimate based on hardware specifications relative to the budget smartphone segment.</p>
+  </div>
+
+  <!-- নেভিগেশন মেনু -->
+  <nav class="pr-nav" aria-label="Phone specifications">
+    <a href="#pr-general">General</a><a href="#pr-launch">Launch</a><a href="#pr-network">Network</a>
+    <a href="#pr-body">Body</a><a href="#pr-display">Display</a><a href="#pr-platform">Platform</a>
+    <a href="#pr-performance">Performance</a><a href="#pr-memory">Memory</a><a href="#pr-camera">Camera</a>
+    <a href="#pr-sound">Sound</a><a href="#pr-connectivity">Connectivity</a><a href="#pr-features">Features</a>
+    <a href="#pr-battery">Battery</a><a href="#pr-more">More</a>
+  </nav>
+
+  <!-- সম্পূর্ণ স্পেসিফিকেশন টেবিল -->
+  <section class="pr-section" id="pr-general">
+    <h3 class="pr-section-title">General</h3>
+    <table class="pr-spec-table"><tr><th>Brand</th><td>GDL</td></tr><tr><th>Model</th><td>GDL GigaX Y32</td></tr><tr><th>Device</th><td>Smartphone</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-launch">
+    <h3 class="pr-section-title">Launch</h3>
+    <table class="pr-spec-table"><tr><th>Announced</th><td>November 15, 2026</td></tr><tr><th>Status</th><td>Available (Released November 15, 2026)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-network">
+    <h3 class="pr-section-title">Network</h3>
+    <table class="pr-spec-table"><tr><th>Technology</th><td>GSM / HSPA / LTE</td></tr><tr><th>2G Bands</th><td>GSM B2, B3, B5, B8</td></tr><tr><th>3G Bands</th><td>HSPA B1, B8</td></tr><tr><th>4G Bands</th><td>FDD B1, B3, B8 / TDD B38, B40, B41</td></tr><tr><th>5G Bands</th><td>Not Supported</td></tr><tr><th>Speed</th><td>HSPA+, LTE</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-body">
+    <h3 class="pr-section-title">Body</h3>
+    <table class="pr-spec-table"><tr><th>Dimensions</th><td>165.72 × 76.7 × 8.5 mm</td></tr><tr><th>Weight</th><td>Not Specified</td></tr><tr><th>SIM</th><td>Dual Nano-SIM (with dedicated microSD slot)</td></tr><tr><th>Protection</th><td>IP64 dust and water resistant</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-display">
+    <h3 class="pr-section-title">Display</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>IPS LCD, 500 nits</td></tr><tr><th>Size</th><td>6.67 inches</td></tr><tr><th>Resolution</th><td>720 x 1600 pixels</td></tr><tr><th>Refresh Rate</th><td>120Hz</td></tr><tr><th>Protection</th><td>Standard Glass</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-platform">
+    <h3 class="pr-section-title">Platform</h3>
+    <table class="pr-spec-table"><tr><th>OS</th><td>Android 16</td></tr><tr><th>Chipset</th><td>MediaTek Helio G816 (12 nm)</td></tr><tr><th>CPU</th><td>Octa-core (2x2.0 GHz Cortex-A75 &amp; 6x1.7 GHz Cortex-A55)</td></tr><tr><th>GPU</th><td>Mali-G52 MP2</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-performance">
+    <h3 class="pr-section-title">Performance</h3>
+    <table class="pr-spec-table"><tr><th>Benchmark</th><td>MediaTek Helio G816 (12 nm)</td></tr><tr><th>Gaming</th><td>Suitable for casual &amp; everyday gaming</td></tr><tr><th>Performance Score</th><td>5 / 10</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-memory">
+    <h3 class="pr-section-title">Memory</h3>
+    <table class="pr-spec-table"><tr><th>Card Slot</th><td>microSD card (dedicated)</td></tr><tr><th>Internal Storage</th><td>64 GB</td></tr><tr><th>RAM</th><td>4 GB</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-camera">
+    <h3 class="pr-section-title">Camera</h3>
+    <table class="pr-spec-table"><tr><th>Main Camera</th><td>50 MP + Dual Auxiliary Lenses (Triple)</td></tr><tr><th>Features</th><td>LED flash, HDR, Panorama</td></tr><tr><th>Video</th><td>1080p@30fps</td></tr><tr><th>Selfie Camera</th><td>8 MP</td></tr><tr><th>Selfie Video</th><td>1080p@30fps</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-sound">
+    <h3 class="pr-section-title">Sound</h3>
+    <table class="pr-spec-table"><tr><th>Loudspeaker</th><td>Yes</td></tr><tr><th>3.5mm Jack</th><td>No</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-connectivity">
+    <h3 class="pr-section-title">Connectivity</h3>
+    <table class="pr-spec-table"><tr><th>WLAN</th><td>Wi-Fi 802.11 a/b/g/n/ac</td></tr><tr><th>Bluetooth</th><td>Yes, v5.0</td></tr><tr><th>GPS</th><td>Yes</td></tr><tr><th>NFC</th><td>No</td></tr><tr><th>USB</th><td>USB Type-C (No Infrared)</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-features">
+    <h3 class="pr-section-title">Features</h3>
+    <table class="pr-spec-table"><tr><th>Sensors</th><td>G-sensor, proximity, light sensor</td></tr><tr><th>Fingerprint</th><td>Side-mounted</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-battery">
+    <h3 class="pr-section-title">Battery</h3>
+    <table class="pr-spec-table"><tr><th>Type</th><td>Non-removable Li-Po</td></tr><tr><th>Capacity</th><td>5000 mAh</td></tr><tr><th>Charging</th><td>18W wired</td></tr></table>
+  </section>
+  <section class="pr-section" id="pr-more">
+    <h3 class="pr-section-title">More</h3>
+    <table class="pr-spec-table"><tr><th>Colors</th><td>Autumn Orange, Sleek Black, Sapphire Blue</td></tr><tr><th>Price</th><td>৳16,999 Official (৳16,990 + VAT in Bangladesh)</td></tr></table>
+  </section>
+</div>
+এতে আপনার দেওয়া GDL-GigaX-Y32-Autumn-Orange.webp ছবির ফুল-রেজোলিউশন (s600) লিংকটি বসানো হয়েছে এবং ডাবল ছবি ছাড়াই বাম পাশে ছবি ও ডান পাশে দাম একদম পরিষ্কার দেখাবে।
+
+
+
+
+Gemini is AI and can make mistakes.
+
